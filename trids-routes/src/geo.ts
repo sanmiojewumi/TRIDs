@@ -53,6 +53,28 @@ function confident(query: string, label: string): boolean {
   return words.length > 0 && hits.length >= Math.min(2, words.length);
 }
 
+/** Live search while an address is being typed. Empty when the lookup cannot run. */
+export async function suggestPlaces(address: string): Promise<Place[]> {
+  const query = address.trim();
+  if (query.length < 3) return [];
+  try {
+    return await searchPlaces(query, 6, false);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * One address, or several pasted as separate lines.
+ * Commas stay inside an address. A new line, a semicolon, or a pipe starts the next stop.
+ */
+export function splitStopList(text: string): string[] {
+  return text
+    .split(/\r?\n+|;\s+/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
+    .filter((line) => line.length > 0);
+}
+
 /** Turns a UK address into coordinates, or a list of places to choose from. */
 export async function lookupAddress(address: string): Promise<Lookup> {
   const id = key(address);
@@ -98,8 +120,8 @@ export async function reverseGeocode(lat: number, lon: number): Promise<Place> {
   return place;
 }
 
-async function searchPlaces(address: string, limit: number): Promise<Place[]> {
-  await pace();
+async function searchPlaces(address: string, limit: number, paced = true): Promise<Place[]> {
+  if (paced) await pace();
   const url = new URL('https://nominatim.openstreetmap.org/search');
   url.searchParams.set('format', 'jsonv2');
   url.searchParams.set('limit', String(limit));

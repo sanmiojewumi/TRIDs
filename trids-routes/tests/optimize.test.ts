@@ -33,6 +33,24 @@ describe('optimiseRoute', () => {
     expect(plan.late).toEqual([0]);
   });
 
+  it('finishes near the start when that shortens the drive back', () => {
+    const duration = [
+      [0, 10, 12],
+      [10, 0, 15],
+      [40, 15, 0],
+    ];
+    const plan = optimiseRoute(
+      duration,
+      [
+        { start: null, end: null },
+        { start: null, end: null },
+      ],
+      8 * 60,
+      [0, 0],
+    );
+    expect(plan.order).toEqual([1, 0]);
+  });
+
   it('returns an empty plan when there are no stops', () => {
     expect(optimiseRoute([[0]], [], 8 * 60, []).order).toEqual([]);
   });
