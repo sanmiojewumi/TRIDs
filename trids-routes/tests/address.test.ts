@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideMatch } from '../src/geo';
+import { decideMatch, splitStopList } from '../src/geo';
 
 describe('decideMatch', () => {
   it('accepts one result that contains the postcode', () => {
@@ -23,5 +23,29 @@ describe('decideMatch', () => {
     const result = decideMatch('notaplace', []);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.message).toContain('postcode');
+  });
+});
+
+describe('splitStopList', () => {
+  it('keeps a single address together, including commas', () => {
+    expect(splitStopList('14 High Street, Crewe CW1 2BP')).toEqual(['14 High Street, Crewe CW1 2BP']);
+  });
+
+  it('splits a pasted list into one stop per line', () => {
+    expect(splitStopList('14 High Street, Crewe CW1 2BP\n2 Oak Road, Nantwich CW5 5AH\n')).toEqual([
+      '14 High Street, Crewe CW1 2BP',
+      '2 Oak Road, Nantwich CW5 5AH',
+    ]);
+  });
+
+  it('splits addresses separated by a semicolon', () => {
+    expect(splitStopList('14 High Street, Crewe CW1 2BP; 2 Oak Road, Nantwich CW5 5AH')).toEqual([
+      '14 High Street, Crewe CW1 2BP',
+      '2 Oak Road, Nantwich CW5 5AH',
+    ]);
+  });
+
+  it('drops list numbers and blank lines', () => {
+    expect(splitStopList('1. Crewe station\n\n- Nantwich square')).toEqual(['Crewe station', 'Nantwich square']);
   });
 });

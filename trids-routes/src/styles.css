@@ -50,7 +50,12 @@ h2 { font-size: 0.95rem; margin: 0; color: var(--primary); }
 }
 .grab { width: 42px; height: 4px; border-radius: 4px; background: #3a4150; margin: 0.35rem auto 0.2rem; }
 .search { display: flex; align-items: center; gap: 0.4rem; background: #232833; border-radius: 14px; padding: 0.15rem 0.45rem 0.15rem 0.8rem; }
-.search input { border: 0; background: transparent; min-height: 46px; width: 100%; }
+.search input { border: 0; background: transparent; min-height: 46px; width: 100%; padding: 0; }
+.suggest { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.suggest button {
+  width: 100%; text-align: left; background: #232833; color: inherit; border: 0; border-radius: 12px;
+  padding: 0.7rem 0.8rem; cursor: pointer; line-height: 1.35;
+}
 .empty { text-align: center; color: var(--muted); padding: 0.6rem 1rem 0.2rem; }
 .empty-mark {
   width: 54px; height: 54px; margin: 0 auto 0.6rem; border: 1.5px dashed #5c6778; border-radius: 12px;

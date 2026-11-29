@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import logo from '../assets/trids-logo.png';
-import { driveMinutes, drivePath, lookupAddress, remember, reverseGeocode } from '../geo';
+import { driveMinutes, drivePath, lookupAddress, remember, reverseGeocode, splitStopList, suggestPlaces } from '../geo';
 import type { Place } from '../geo';
 import { groupRoutes, routeWhen, suggestRouteName } from '../groups';
 import { readGps } from '../location';
@@ -27,8 +27,9 @@ export function Planner() {
   const [editing, setEditing] = useState<Stop | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [suggestions, setSuggestions] = useState<Place[]>([]);
   const [notes, setNotes] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'' | 'add' | 'plan' | 'gps'>('');
   const [error, setError] = useState('');
   const [ask, setAsk] = useState<Ask | null>(null);
   const [focus, setFocus] = useState<{ lat: number; lon: number; token: number } | null>(null);
@@ -39,6 +40,24 @@ export function Planner() {
   useEffect(() => {
     if (routeId && !actions.route(routeId)) setRouteId(null);
   }, [routeId, state.days]);
+
+  useEffect(() => {
+    const text = query.trim();
+    if (text.length < 3 || splitStopList(text).length > 1) {
+      setSuggestions([]);
+      return;
+    }
+    let cancel = false;
+    const timer = window.setTimeout(() => {
+      void suggestPlaces(text).then((places) => {
+        if (!cancel) setSuggestions(places);
+      });
+    }, 400);
+    return () => {
+      cancel = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
 
   const openRoute = (id: string) => {
     setRouteId(id);
@@ -69,15 +88,87 @@ export function Planner() {
     setQuery('');
   };
 
-  const quickAdd = () => {
-    const address = query.trim();
-    if (!address) {
-      setEditing(null);
-      setForm(true);
+  const stopFromPlace = (place: Place): Stop => ({
+    ...blankStop(state.settings.serviceMinutes),
+    address: place.label,
+    placeLabel: place.label,
+    lat: place.lat,
+    lon: place.lon,
+  });
+
+  const addPlaced = (place: Place, typed?: string) => {
+    if (typed && typed.trim().toLowerCase() !== place.label.trim().toLowerCase()) remember(typed, place);
+    const current = ensureRoute();
+    patch({ ...current, stops: [...current.stops, stopFromPlace(place)] });
+    setQuery('');
+    setSuggestions([]);
+    setError('');
+    setFocus({ lat: place.lat, lon: place.lon, token: Date.now() });
+  };
+
+  const addAddresses = async (addresses: string[]) => {
+    setError('');
+    setSuggestions([]);
+    setBusy('add');
+    try {
+      const current = ensureRoute();
+      const stops = [...current.stops];
+      let missed = 0;
+      for (const address of addresses) {
+        const found = await lookupAddress(address);
+        if (found.ok) stops.push(stopFromPlace(found.place));
+        else {
+          missed += 1;
+          stops.push({ ...blankStop(state.settings.serviceMinutes), address });
+        }
+      }
+      patch({ ...current, stops });
+      setQuery('');
+      if (missed) {
+        setError(
+          missed === 1
+            ? 'One address is not on the map yet. Tap Optimise and pick the right place, or edit that stop.'
+            : `${missed} addresses are not on the map yet. Tap Optimise and pick the right place for each, or edit those stops.`,
+        );
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not add those addresses.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const submitSearch = () => {
+    const parts = splitStopList(query);
+    if (parts.length > 1) {
+      void addAddresses(parts);
       return;
     }
-    const stop = blankStop(state.settings.serviceMinutes);
-    addStop({ ...stop, address });
+    const text = query.trim();
+    if (!text) return;
+    if (suggestions.length === 1) {
+      addPlaced(suggestions[0], text);
+      return;
+    }
+    if (suggestions.length > 1) {
+      setError('Pick one of the addresses below.');
+      return;
+    }
+    void addAddresses([text]);
+  };
+
+  const dropPin = async (lat: number, lon: number) => {
+    if (busy) return;
+    setError('');
+    setBusy('add');
+    try {
+      const place = await reverseGeocode(lat, lon);
+      addPlaced(place);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not add a stop there.');
+    } finally {
+      setBusy('');
+    }
   };
 
   const duplicate = (stop: Stop) => {
@@ -92,7 +183,7 @@ export function Planner() {
 
   const useMyLocation = async (recenterOnly: boolean) => {
     setError('');
-    setBusy(true);
+    setBusy('gps');
     try {
       const position = await readGps();
       setFocus({ lat: position.lat, lon: position.lon, token: Date.now() });
@@ -104,7 +195,7 @@ export function Planner() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not read your location.');
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
 
@@ -144,7 +235,7 @@ export function Planner() {
       setSetup(true);
       return;
     }
-    setBusy(true);
+    setBusy('plan');
     try {
       const done = current.stops.filter((stop) => stop.status !== 'pending');
       const originStop = [...done].reverse().find((stop) => stop.lat != null && stop.lon != null);
@@ -204,11 +295,11 @@ export function Planner() {
         optimized: true,
       });
       setAsk(null);
-      setSelected(ordered[0]?.id ?? null);
+      setSelected(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not plan the route.');
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
 
@@ -236,6 +327,7 @@ export function Planner() {
           setSelected(id);
           setNotes(false);
         }}
+        onPlace={(lat, lon) => void dropPin(lat, lon)}
       />
       <button class="float menu-btn" type="button" aria-label="Routes" onClick={() => setMenu(true)}>
         <span />
@@ -243,10 +335,10 @@ export function Planner() {
         <span />
       </button>
       <div class="float-col">
-        <button class="float" type="button" aria-label="Optimise route" disabled={busy} onClick={() => void plan()}>
+        <button class="float" type="button" aria-label="Optimise route" disabled={!!busy} onClick={() => void plan()}>
           {busy ? '…' : '↻'}
         </button>
-        <button class="float" type="button" aria-label="My location" disabled={busy} onClick={() => void useMyLocation(true)}>
+        <button class="float" type="button" aria-label="My location" disabled={!!busy} onClick={() => void useMyLocation(true)}>
           ⌖
         </button>
       </div>
@@ -296,6 +388,14 @@ export function Planner() {
               setForm(true);
             }}
             onDuplicate={() => duplicate(selectedStop)}
+            onMove={(direction) => moveStop(route, selectedStop, direction)}
+            onStatus={(status) => {
+              actions.setStopStatus(route.id, selectedStop.id, status);
+              if (status === 'pending') return;
+              const next = route.stops.find((item) => item.id !== selectedStop.id && item.status === 'pending');
+              setSelected(next?.id ?? null);
+              setNotes(false);
+            }}
             onRemove={() => {
               patch({ ...route, stops: route.stops.filter((item) => item.id !== selectedStop.id) });
               setSelected(null);
@@ -308,45 +408,86 @@ export function Planner() {
               class="search"
               onSubmit={(event) => {
                 event.preventDefault();
-                quickAdd();
+                submitSearch();
               }}
             >
               <span aria-hidden="true">⌕</span>
-              <input value={query} placeholder="Tap to add stops" aria-label="Add a stop" onInput={(event) => setQuery((event.target as HTMLInputElement).value)} />
+              <input
+                value={query}
+                placeholder="Search for an address"
+                aria-label="Add a stop"
+                disabled={!!busy}
+                onPaste={(event) => {
+                  const text = event.clipboardData?.getData('text') ?? '';
+                  if (splitStopList(text).length < 2) return;
+                  event.preventDefault();
+                  void addAddresses(splitStopList(text));
+                }}
+                onInput={(event) => {
+                  setQuery((event.target as HTMLInputElement).value);
+                  setError('');
+                }}
+              />
               <button type="button" class="icon-btn" aria-label="Route setup" onClick={() => setSetup(true)}>
                 ⋮
               </button>
             </form>
-            {route && route.stops.length > 0 ? (
-              <ul class="stop-list">
-                {route.stops.map((stop, index) => (
-                  <li key={stop.id}>
-                    <button type="button" class={`stop-row ${stop.status}`} onClick={() => setSelected(stop.id)}>
-                      <span class="seq">{index + 1}</span>
-                      <span>
-                        <strong>{stopTitle(stop)}</strong>
-                        <small>{stop.name && stop.name !== stopTitle(stop) ? `${stop.name} · ` : ''}{route.eta[index] || 'Not planned yet'}</small>
-                      </span>
+            {suggestions.length > 0 && (
+              <ul class="suggest">
+                {suggestions.map((place) => (
+                  <li key={`${place.lat},${place.lon},${place.label}`}>
+                    <button type="button" onClick={() => addPlaced(place, query)}>
+                      {place.label}
                     </button>
                   </li>
                 ))}
               </ul>
+            )}
+            {route && route.stops.length > 0 ? (
+              <>
+                {route.optimized && <p class="hint">{routeSummary(route)}</p>}
+                <ul class="stop-list">
+                  {route.stops.map((stop, index) => (
+                    <li key={stop.id}>
+                      <button type="button" class={`stop-row ${stop.status}`} onClick={() => setSelected(stop.id)}>
+                        <span class="seq">{index + 1}</span>
+                        <span>
+                          <strong>{stopTitle(stop)}</strong>
+                          <small>
+                            {stop.name && stop.name !== stopTitle(stop) ? `${stop.name} · ` : ''}
+                            {stopLine(route, index)}
+                          </small>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
             ) : (
               <div class="empty">
                 <div class="empty-mark" aria-hidden="true">+</div>
-                <p>Add your first stops to start creating your route</p>
+                <p>Search for an address, paste a list, or press and hold the map. Optimise puts the stops in the best order.</p>
               </div>
             )}
-            <button class="btn primary" type="button" onClick={() => { setEditing(null); setForm(true); }}>
-              + Add stops
+            <button class="btn" type="button" onClick={() => { setEditing(null); setForm(true); }}>
+              + Add stop details
             </button>
-            {!route?.optimized && (
-              <button class="btn" type="button" disabled={busy} onClick={() => void plan()}>
-                {busy ? 'Planning…' : 'Optimise route'}
+            {!!route?.stops.length && (
+              <button class={route.optimized ? 'btn' : 'btn primary'} type="button" disabled={!!busy} onClick={() => void plan()}>
+                {busy === 'plan' ? 'Planning…' : busy === 'add' ? 'Adding addresses…' : route.optimized ? 'Optimise again' : 'Optimise route'}
+              </button>
+            )}
+            {route?.optimized && route.stops.some((stop) => stop.status === 'pending') && (
+              <button
+                class="btn primary"
+                type="button"
+                onClick={() => setSelected(route.stops.find((stop) => stop.status === 'pending')?.id ?? null)}
+              >
+                Start route
               </button>
             )}
             {route?.optimized && launch?.href && (
-              <a class="btn primary" href={launch.href} target="_blank" rel="noreferrer">
+              <a class="btn" href={launch.href} target="_blank" rel="noreferrer">
                 {launch.label}
               </a>
             )}
@@ -430,7 +571,7 @@ export function Planner() {
       {setup && route && (
         <Setup
           route={route}
-          busy={busy}
+          busy={!!busy}
           onClose={() => setSetup(false)}
           onChange={(next) => patch(next)}
           onGps={() => void useMyLocation(false)}
@@ -439,7 +580,7 @@ export function Planner() {
       {setup && !route && (
         <Setup
           route={null}
-          busy={busy}
+          busy={!!busy}
           onClose={() => setSetup(false)}
           onChange={() => undefined}
           onGps={() => void useMyLocation(false)}
@@ -467,6 +608,16 @@ export function Planner() {
   );
 }
 
+function moveStop(route: DayPlan, stop: Stop, direction: -1 | 1) {
+  const index = route.stops.findIndex((item) => item.id === stop.id);
+  const next = index + direction;
+  if (index < 0 || next < 0 || next >= route.stops.length) return;
+  const stops = [...route.stops];
+  const [item] = stops.splice(index, 1);
+  stops.splice(next, 0, item);
+  actions.saveRoute({ ...route, stops, optimized: false, routeLine: undefined, returnMinutes: undefined, eta: [], late: [], travel: [] });
+}
+
 function StopSheet(props: {
   route: DayPlan;
   stop: Stop;
@@ -476,6 +627,8 @@ function StopSheet(props: {
   onClose: () => void;
   onEdit: () => void;
   onDuplicate: () => void;
+  onMove: (direction: -1 | 1) => void;
+  onStatus: (status: Stop['status']) => void;
   onRemove: () => void;
 }) {
   const index = props.route.stops.findIndex((item) => item.id === props.stop.id);
@@ -494,10 +647,10 @@ function StopSheet(props: {
       </p>
       <div class="action-row">
         <a class="act go" href={stopNavUrl(props.navApp, props.stop)} target="_blank" rel="noreferrer">Navigate</a>
-        <button type="button" class={props.stop.status === 'skipped' ? 'act on' : 'act'} onClick={() => actions.setStopStatus(props.route.id, props.stop.id, props.stop.status === 'skipped' ? 'pending' : 'skipped')}>
+        <button type="button" class={props.stop.status === 'skipped' ? 'act on' : 'act'} onClick={() => props.onStatus(props.stop.status === 'skipped' ? 'pending' : 'skipped')}>
           Failed
         </button>
-        <button type="button" class={props.stop.status === 'done' ? 'act on' : 'act'} onClick={() => actions.setStopStatus(props.route.id, props.stop.id, props.stop.status === 'done' ? 'pending' : 'done')}>
+        <button type="button" class={props.stop.status === 'done' ? 'act on' : 'act'} onClick={() => props.onStatus(props.stop.status === 'done' ? 'pending' : 'done')}>
           Delivered
         </button>
       </div>
@@ -521,6 +674,14 @@ function StopSheet(props: {
       {!props.notesOpen && props.stop.notes && <p class="hint">{props.stop.notes}</p>}
       <p class="link-row quiet">{townOf(props.stop.address)}</p>
       <p class="link-row quiet">ID {index + 1}</p>
+      <div class="choice">
+        <button type="button" class="btn" disabled={index === 0} onClick={() => props.onMove(-1)}>
+          Move earlier
+        </button>
+        <button type="button" class="btn" disabled={index === props.route.stops.length - 1} onClick={() => props.onMove(1)}>
+          Move later
+        </button>
+      </div>
       <button type="button" class="link-row" onClick={props.onEdit}>Edit stop</button>
       <button type="button" class="link-row" onClick={props.onDuplicate}>Duplicate stop</button>
       <button type="button" class="link-row danger" onClick={props.onRemove}>Remove stop</button>
@@ -642,6 +803,23 @@ function pointsForLine(origin: { lat: number; lon: number }, ordered: Stop[]) {
 function minutesNow(): number {
   const now = new Date();
   return now.getHours() * 60 + now.getMinutes();
+}
+
+function routeSummary(route: DayPlan): string {
+  const drive = route.travel.reduce((total, minutes) => total + minutes, 0) + (route.returnMinutes ?? 0);
+  const late = route.late.some((minutes) => minutes > 0);
+  return `Optimised · ${route.stops.length} stops · ${drive} min drive${late ? ' · a stop is outside its time' : ''}`;
+}
+
+function stopLine(route: DayPlan, index: number): string {
+  if (!route.optimized) {
+    const stop = route.stops[index];
+    return stop?.lat == null ? 'Needs a place' : 'Added · optimise to order the day';
+  }
+  const eta = route.eta[index];
+  const drive = route.travel[index];
+  if (!eta) return 'Added';
+  return drive ? `${eta} · ${drive} min drive` : eta;
 }
 
 function shortPlace(address: string): string {

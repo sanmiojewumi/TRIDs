@@ -39,7 +39,7 @@ function arrive(departReady: number, drive: number, window: TimeWindow): { arriv
 /**
  * Order client stops after a start point.
  * `durationMin[0]` is the start. Clients are indexes 1..n.
- * Prefers an order that arrives inside each time window, then the shortest drive.
+ * Prefers an order that arrives inside each time window, then the shortest drive, including the drive back to the start.
  */
 export function optimiseRoute(durationMin: number[][], windows: TimeWindow[], depart: number, serviceMin: number[]): RoutePlan {
   const count = windows.length;
@@ -78,11 +78,16 @@ export function optimiseRoute(durationMin: number[][], windows: TimeWindow[], de
   }
 
   const full = size - 1;
-  let bestLast = 0;
-  for (let last = 1; last < count; last++) {
+  let bestLast = -1;
+  let bestState: State | undefined;
+  for (let last = 0; last < count; last++) {
     const state = dp[full][last];
-    const best = dp[full][bestLast];
-    if (state && (!best || better(state, best))) bestLast = last;
+    if (!state) continue;
+    const withReturn: State = { ...state, travel: state.travel + (durationMin[last + 1]?.[0] ?? 0) };
+    if (bestLast < 0 || !bestState || better(withReturn, bestState)) {
+      bestLast = last;
+      bestState = withReturn;
+    }
   }
 
   const order: number[] = [];
@@ -111,7 +116,8 @@ function greedy(durationMin: number[][], windows: TimeWindow[], depart: number, 
       const drive = durationMin[node][index + 1];
       const step = arrive(time, drive, windows[index]);
       const urgency = windows[index].end ?? 24 * 60;
-      const score = step.late * 10_000 + urgency * 100 + drive;
+      const back = remaining.length === 1 ? (durationMin[index + 1]?.[0] ?? 0) : 0;
+      const score = step.late * 10_000 + urgency * 100 + drive + back;
       if (score < pickScore) {
         pick = index;
         pickScore = score;
