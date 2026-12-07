@@ -1,0 +1,13 @@
+{
+  "name": "PrimeFlow Invoice Desk",
+  "short_name": "PF Invoices",
+  "description": "Create PrimeFlow invoices, quotations and receipts. Works offline.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0D1B2A",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
