@@ -9,7 +9,7 @@ import {
   today,
   totals,
 } from "./model.js";
-import { chooseFolder, printAndSave } from "./save.js";
+import { allowAccess, chooseFolder, createNamedFolder, printAndSave } from "./save.js";
 
 const TABS = [
   ["home", "Home"],
@@ -47,6 +47,9 @@ export default function App() {
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [folderPrompt, setFolderPrompt] = useState(false);
+  const companyRef = useRef(state.company);
+  companyRef.current = state.company;
 
   useEffect(() => saveState(state), [state]);
 
@@ -102,23 +105,47 @@ export default function App() {
 
   const showError = (error) => {
     const message = String(error?.message || error || "Something went wrong");
-    if (message === "cancelled" || error?.name === "AbortError") return;
+    if (message === "cancelled" || error?.name === "AbortError") {
+      setNotice({ kind: "error", text: "Folder selection was cancelled." });
+      return;
+    }
     setNotice({ kind: "error", text: message });
   };
 
-  const onPrintSave = async (currentDoc) => {
+  const onPrintSave = async (currentDoc, companyOverride) => {
+    const company = companyOverride || companyRef.current;
     if (!currentDoc || busy) return;
+    if (!company.saveFolderUri) {
+      setFolderPrompt(true);
+      setNotice({
+        kind: "error",
+        text: "Allow access, then create a folder or select one. The invoice is saved there.",
+      });
+      return;
+    }
     setBusy(true);
     setNotice(null);
     try {
       persistDoc(currentDoc);
-      const text = await printAndSave(currentDoc, state.company, updateCompany);
+      const text = await printAndSave(currentDoc, company, updateCompany);
+      setFolderPrompt(false);
       setNotice({ kind: "ok", text });
     } catch (error) {
       showError(error);
     } finally {
       setBusy(false);
     }
+  };
+
+  const onFolderReady = async (folder) => {
+    setNotice({ kind: "ok", text: `Folder ready: ${folder.name}.` });
+    if (!doc || !folderPrompt) return;
+    await onPrintSave(doc, {
+      ...companyRef.current,
+      saveFolderUri: folder.uri,
+      saveFolderName: folder.name,
+      folderAccessGranted: true,
+    });
   };
 
   return (
@@ -139,6 +166,10 @@ export default function App() {
           company={state.company}
           busy={busy}
           notice={notice}
+          folderPrompt={folderPrompt}
+          onFolderReady={onFolderReady}
+          onError={showError}
+          updateCompany={updateCompany}
           onBack={() => setPreview(false)}
           onPrint={() => onPrintSave(doc)}
         />
@@ -148,6 +179,10 @@ export default function App() {
           state={state}
           busy={busy}
           notice={notice}
+          folderPrompt={folderPrompt}
+          onFolderReady={onFolderReady}
+          onError={showError}
+          updateCompany={updateCompany}
           onChange={setDoc}
           onFill={fillClient}
           onPreview={() => {
@@ -267,7 +302,7 @@ export default function App() {
               state={state}
               updateCompany={updateCompany}
               onError={showError}
-              onChosen={(name) => setNotice({ kind: "ok", text: `Save folder set to ${name}.` })}
+              onFolderReady={(folder) => setNotice({ kind: "ok", text: `Folder ready: ${folder.name}.` })}
             />
           )}
         </main>
@@ -340,6 +375,10 @@ function Editor({
   state,
   busy,
   notice,
+  folderPrompt,
+  onFolderReady,
+  onError,
+  updateCompany,
   onChange,
   onFill,
   onPreview,
@@ -358,6 +397,9 @@ function Editor({
   return (
     <main className="screen">
       {notice ? <Notice notice={notice} /> : null}
+      {folderPrompt ? (
+        <FolderChooser company={state.company} updateCompany={updateCompany} onError={onError} onReady={onFolderReady} />
+      ) : null}
       <div className="btn-row">
         <button className="btn btn-ghost" onClick={onCancel}>
           Back
@@ -485,7 +527,7 @@ function Editor({
   );
 }
 
-function Preview({ doc, company, busy, notice, onBack, onPrint }) {
+function Preview({ doc, company, busy, notice, folderPrompt, onFolderReady, onError, updateCompany, onBack, onPrint }) {
   const frameRef = useRef(null);
   const sheetRef = useRef(null);
   const [scale, setScale] = useState(0.4);
@@ -513,6 +555,9 @@ function Preview({ doc, company, busy, notice, onBack, onPrint }) {
   return (
     <main className="screen preview-screen">
       {notice ? <Notice notice={notice} /> : null}
+      {folderPrompt ? (
+        <FolderChooser company={company} updateCompany={updateCompany} onError={onError} onReady={onFolderReady} />
+      ) : null}
       <div className="btn-row">
         <button className="btn btn-ghost" onClick={onBack}>
           Back
@@ -563,7 +608,94 @@ function ClientForm({ client, onChange, onSave, onCancel }) {
   );
 }
 
-function More({ state, updateCompany, onError, onChosen }) {
+function FolderChooser({ company, updateCompany, onError, onReady }) {
+  const granted = Boolean(company.folderAccessGranted);
+  const [folderName, setFolderName] = useState(company.saveFolderName || "PrimeFlow Invoices");
+  const [busy, setBusy] = useState(false);
+
+  const run = async (action) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await action();
+    } catch (error) {
+      onError(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!granted) {
+    return (
+      <div className="card">
+        <strong>Save invoices</strong>
+        <p className="muted">
+          Allow access so PrimeFlow can save PDFs into a folder you choose, or into a new folder you create.
+        </p>
+        <button
+          className="btn btn-primary"
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              await allowAccess();
+              updateCompany({ folderAccessGranted: true });
+            })
+          }
+        >
+          {busy ? "Waiting for permission…" : "Allow access"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card">
+      <strong>Invoice folder</strong>
+      <p className="muted">
+        {company.saveFolderName
+          ? `Current: ${company.saveFolderName}`
+          : "Access allowed. Create a folder or select one on this phone."}
+      </p>
+      <label>New folder name</label>
+      <input value={folderName} onChange={(event) => setFolderName(event.target.value)} />
+      <div className="btn-row" style={{ marginTop: 8 }}>
+        <button
+          className="btn btn-primary"
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              const folder = await createNamedFolder(folderName, updateCompany);
+              onReady(folder);
+            })
+          }
+        >
+          {busy ? "Working…" : "Create folder"}
+        </button>
+        <button
+          className="btn btn-navy"
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              const folder = await chooseFolder(updateCompany);
+              onReady(folder);
+            })
+          }
+        >
+          Select folder
+        </button>
+      </div>
+      <p className="muted">
+        Create folder puts it in Documents. Select folder opens the phone’s folders. You can make a new one
+        there, then tap Allow. Print / Save downloads the PDF and keeps a copy in that folder.
+      </p>
+    </div>
+  );
+}
+
+function More({ state, updateCompany, onError, onFolderReady }) {
   const company = state.company;
   const set = (patch) => updateCompany(patch);
   return (
@@ -599,29 +731,15 @@ function More({ state, updateCompany, onError, onChosen }) {
         placeholder="Account number"
         onChange={(event) => set({ bankAccountNumber: event.target.value })}
       />
-      <label>Invoice save folder</label>
+      <label>Invoice folder</label>
+      <FolderChooser
+        company={company}
+        updateCompany={updateCompany}
+        onError={onError}
+        onReady={onFolderReady}
+      />
       <p className="muted">
-        {company.saveFolderName
-          ? `Current: ${company.saveFolderName}`
-          : "Not set. Print / Save will ask for a folder, then keep the PDF there."}
-      </p>
-      <button
-        className="btn btn-navy"
-        type="button"
-        onClick={async () => {
-          try {
-            const name = await chooseFolder(updateCompany);
-            onChosen(name);
-          } catch (error) {
-            onError(error);
-          }
-        }}
-      >
-        Choose folder
-      </button>
-      <p className="muted">
-        Documents stay in portrait. Print / Save downloads a PDF and copies that same file into this
-        folder.
+        Print / Save downloads the portrait PDF and writes that same file into this folder.
       </p>
     </div>
   );

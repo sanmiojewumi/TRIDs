@@ -58,37 +58,34 @@ async function loadLogo() {
   }
 }
 
-async function ensureFolder(company, updateCompany) {
-  if (isNative()) {
-    if (company.saveFolderUri) {
-      return { uri: company.saveFolderUri, name: company.saveFolderName || "your folder" };
-    }
-    const picked = await plugin().pick();
-    if (!picked?.uri) throw new Error("cancelled");
-    updateCompany({
-      saveFolderUri: picked.uri,
-      saveFolderName: picked.name || "Selected folder",
-    });
-    return { uri: picked.uri, name: picked.name || "Selected folder" };
-  }
+export function cleanFolderName(name) {
+  const cleaned = String(name || "")
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "-")
+    .trim();
+  return cleaned || "PrimeFlow Invoices";
+}
 
-  if (directoryHandle) {
-    return { uri: "web-directory", name: directoryHandle.name || company.saveFolderName };
+function rememberedFolder(company) {
+  if (!company.saveFolderUri) return null;
+  if (company.saveFolderUri === "web-directory") {
+    if (!directoryHandle) return null;
+    return { uri: "web-directory", name: directoryHandle.name || company.saveFolderName || "Selected folder" };
   }
-  if (!window.showDirectoryPicker) return null;
-  const handle = await window.showDirectoryPicker({ mode: "readwrite" });
-  directoryHandle = handle;
-  updateCompany({
-    saveFolderUri: "web-directory",
-    saveFolderName: handle.name || "Selected folder",
-  });
-  return { uri: "web-directory", name: handle.name || "Selected folder" };
+  return { uri: company.saveFolderUri, name: company.saveFolderName || "Selected folder" };
+}
+
+export async function allowAccess() {
+  if (!isNative()) return true;
+  const result = await plugin().requestAccess();
+  if (!result?.granted) throw new Error("Permission was not granted");
+  return true;
 }
 
 async function writeToFolder(blob, filename, folder) {
   if (isNative()) {
     const base64 = await blobToBase64(blob);
-    const saved = await plugin().writePdf({
+    const saved = await plugin().savePdf({
       uri: folder.uri,
       filename,
       base64,
@@ -108,17 +105,9 @@ async function writeToFolder(blob, filename, folder) {
  * Returns a short status sentence for the screen.
  */
 export async function printAndSave(doc, company, updateCompany) {
-  let folder = null;
-  let folderNote = "";
-  try {
-    folder = await ensureFolder(company, updateCompany);
-  } catch (error) {
-    const message = String(error?.message || error);
-    if (message === "cancelled" || error?.name === "AbortError") {
-      folderNote = "No folder was selected.";
-    } else {
-      throw error;
-    }
+  const folder = rememberedFolder(company);
+  if (!folder) {
+    throw new Error("Allow access, then create or select a folder.");
   }
 
   const logo = await loadLogo();
@@ -128,45 +117,84 @@ export async function printAndSave(doc, company, updateCompany) {
 
   if (!isNative()) downloadBlob(blob, filename);
 
-  let savedName = "";
-  if (folder) {
-    try {
-      savedName = await writeToFolder(blob, filename, folder);
-    } catch (error) {
-      if (isNative()) throw error;
-      const message = String(error?.message || error);
-      return `Downloaded ${filename}, but it could not be copied to the folder (${message}).`;
-    }
+  if (folder.uri === "download-only") {
+    return `Downloaded ${filename}.`;
   }
 
-  if (savedName && folder) {
-    const where = isNative() ? `${folder.name} and Downloads` : folder.name;
-    return `Downloaded ${filename} and saved it to ${where}.`;
+  let savedName = "";
+  try {
+    savedName = await writeToFolder(blob, filename, folder);
+  } catch (error) {
+    if (isNative()) throw error;
+    const message = String(error?.message || error);
+    return `Downloaded ${filename}, but it could not be copied to the folder (${message}).`;
   }
-  if (!isNative()) {
-    return `Downloaded ${filename}. ${folderNote || "Choose a folder in More to also keep a copy there."}`;
-  }
-  throw new Error(folderNote || "Choose a save folder in More first.");
+
+  const where = isNative() ? `${folder.name} and Downloads` : folder.name;
+  return `Downloaded ${filename} and saved it to ${where}.`;
 }
 
 export async function chooseFolder(updateCompany) {
   if (isNative()) {
     const picked = await plugin().pick();
     if (!picked?.uri) throw new Error("cancelled");
+    const folder = {
+      uri: picked.uri,
+      name: picked.name || "Selected folder",
+    };
     updateCompany({
-      saveFolderUri: picked.uri,
-      saveFolderName: picked.name || "Selected folder",
+      saveFolderUri: folder.uri,
+      saveFolderName: folder.name,
+      folderAccessGranted: true,
     });
-    return picked.name || "Selected folder";
+    return folder;
   }
   if (!window.showDirectoryPicker) {
-    throw new Error("This browser cannot pick a folder. Print / Save will still download the PDF.");
+    throw new Error("This browser cannot pick a folder. Create a folder name, then Print / Save will download the PDF.");
   }
   const handle = await window.showDirectoryPicker({ mode: "readwrite" });
   directoryHandle = handle;
+  const folder = { uri: "web-directory", name: handle.name || "Selected folder" };
   updateCompany({
-    saveFolderUri: "web-directory",
-    saveFolderName: handle.name || "Selected folder",
+    saveFolderUri: folder.uri,
+    saveFolderName: folder.name,
+    folderAccessGranted: true,
   });
-  return handle.name || "Selected folder";
+  return folder;
+}
+
+export async function createNamedFolder(name, updateCompany) {
+  const folderName = cleanFolderName(name);
+  if (isNative()) {
+    const created = await plugin().createFolder({ name: folderName });
+    if (!created?.uri) throw new Error("Could not create that folder");
+    const folder = { uri: created.uri, name: created.name || folderName };
+    updateCompany({
+      saveFolderUri: folder.uri,
+      saveFolderName: folder.name,
+      folderAccessGranted: true,
+    });
+    return folder;
+  }
+  if (window.showDirectoryPicker) {
+    const parent = await window.showDirectoryPicker({ mode: "readwrite" });
+    const child = parent.getDirectoryHandle
+      ? await parent.getDirectoryHandle(folderName, { create: true })
+      : parent;
+    directoryHandle = child;
+    const folder = { uri: "web-directory", name: child.name || folderName };
+    updateCompany({
+      saveFolderUri: folder.uri,
+      saveFolderName: folder.name,
+      folderAccessGranted: true,
+    });
+    return folder;
+  }
+  const folder = { uri: "download-only", name: folderName };
+  updateCompany({
+    saveFolderUri: folder.uri,
+    saveFolderName: folder.name,
+    folderAccessGranted: true,
+  });
+  return folder;
 }

@@ -1,5 +1,6 @@
 package com.primeflow.invoicedesk;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -23,6 +24,9 @@ public class SaveFolderPlugin extends Plugin {
             Intent.FLAG_GRANT_READ_URI_PERMISSION
                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        intent.putExtra(
+                "android.provider.extra.INITIAL_URI",
+                Uri.parse("content://com.android.externalstorage.documents/document/primary:Documents"));
         startActivityForResult(call, intent, "onPick");
     }
 
@@ -79,6 +83,75 @@ public class SaveFolderPlugin extends Plugin {
             JSObject ret = new JSObject();
             ret.put("ok", true);
             ret.put("name", file.getName());
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void requestAccess(PluginCall call) {
+        Intent intent = new Intent(getContext(), AccessActivity.class);
+        startActivityForResult(call, intent, "onAccess");
+    }
+
+    @ActivityCallback
+    private void onAccess(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() == Activity.RESULT_OK) {
+            JSObject ret = new JSObject();
+            ret.put("granted", true);
+            call.resolve(ret);
+        } else {
+            call.reject("Permission was not granted");
+        }
+    }
+
+    @PluginMethod
+    public void createFolder(PluginCall call) {
+        String name = FolderStore.cleanName(call.getString("name"));
+        try {
+            String uri;
+            if (Build.VERSION.SDK_INT >= 29) {
+                uri = "documents:" + name;
+            } else {
+                java.io.File dir = new java.io.File(
+                        android.os.Environment.getExternalStoragePublicDirectory(
+                                android.os.Environment.DIRECTORY_DOCUMENTS),
+                        name);
+                if (!dir.exists() && !dir.mkdirs()) {
+                    call.reject("Could not create folder");
+                    return;
+                }
+                uri = Uri.fromFile(dir).toString();
+            }
+            JSObject ret = new JSObject();
+            ret.put("uri", uri);
+            ret.put("name", name);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void savePdf(PluginCall call) {
+        String uri = call.getString("uri");
+        String filename = call.getString("filename");
+        String base64 = call.getString("base64");
+        if (uri == null || filename == null || base64 == null) {
+            call.reject("uri, filename and base64 are required");
+            return;
+        }
+        try {
+            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+            FolderStore.write(getContext(), uri, filename, bytes);
+            if (Build.VERSION.SDK_INT >= 29) {
+                DownloadsWriter.write(getContext(), filename, bytes);
+            }
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            ret.put("name", filename);
             call.resolve(ret);
         } catch (Exception e) {
             call.reject(e.getMessage());

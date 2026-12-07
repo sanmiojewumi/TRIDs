@@ -22,37 +22,42 @@ await client.send("Page.setDownloadBehavior", {
 
 await page.evaluateOnNewDocument(() => {
   window.__saved = [];
-  window.showDirectoryPicker = async () => ({
-    name: "PrimeFlow Invoices",
-    async getFileHandle(name) {
+  const writable = (name) => ({
+    async createWritable() {
+      const chunks = [];
       return {
-        async createWritable() {
-          const chunks = [];
-          return {
-            async write(data) {
-              if (data instanceof Blob) chunks.push(new Uint8Array(await data.arrayBuffer()));
-              else if (data instanceof ArrayBuffer) chunks.push(new Uint8Array(data));
-              else if (ArrayBuffer.isView(data)) chunks.push(new Uint8Array(data.buffer));
-            },
-            async close() {
-              const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-              const bytes = new Uint8Array(size);
-              let offset = 0;
-              for (const chunk of chunks) {
-                bytes.set(chunk, offset);
-                offset += chunk.length;
-              }
-              let binary = "";
-              for (let i = 0; i < bytes.length; i += 0x8000) {
-                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-              }
-              window.__saved.push({ name, size, base64: btoa(binary) });
-            },
-          };
+        async write(data) {
+          if (data instanceof Blob) chunks.push(new Uint8Array(await data.arrayBuffer()));
+          else if (data instanceof ArrayBuffer) chunks.push(new Uint8Array(data));
+          else if (ArrayBuffer.isView(data)) chunks.push(new Uint8Array(data.buffer));
+        },
+        async close() {
+          const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+          const bytes = new Uint8Array(size);
+          let offset = 0;
+          for (const chunk of chunks) {
+            bytes.set(chunk, offset);
+            offset += chunk.length;
+          }
+          let binary = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          }
+          window.__saved.push({ name, size, base64: btoa(binary) });
         },
       };
     },
   });
+  const directory = (name) => ({
+    name,
+    async getDirectoryHandle(child) {
+      return directory(child);
+    },
+    async getFileHandle(filename) {
+      return writable(filename);
+    },
+  });
+  window.showDirectoryPicker = async () => directory("Documents");
 });
 
 await page.goto(base, { waitUntil: "networkidle0" });
@@ -71,6 +76,18 @@ await page.evaluate(() => {
     field.dispatchEvent(new Event("input", { bubbles: true }));
   }
 });
+
+await page.click("button::-p-text(Print / Save)");
+await page.waitForSelector("button::-p-text(Allow access)");
+await page.click("button::-p-text(Allow access)");
+await page.waitForSelector("button::-p-text(Create folder)");
+await page.click("button::-p-text(Create folder)");
+await page.waitForFunction(
+  () => document.body.innerText.includes("Downloaded") || document.body.innerText.includes("saved it"),
+  { timeout: 20000 },
+);
+const savedEarly = await page.evaluate(() => window.__saved);
+if (!savedEarly?.length) throw new Error("Create folder did not receive the PDF");
 
 await page.click("button::-p-text(Preview)");
 await page.waitForSelector(".sheet");

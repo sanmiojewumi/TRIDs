@@ -26,6 +26,7 @@ export function defaultState() {
       nextQuote: 1,
       saveFolderUri: "",
       saveFolderName: "",
+      folderAccessGranted: false,
     },
     clients: [],
     services: SERVICES,
