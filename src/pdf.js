@@ -5,6 +5,7 @@ const NAVY = [13, 27, 42];
 const RED = [215, 25, 32];
 const MUTED = [100, 116, 139];
 const PAPER = [244, 247, 251];
+const LOGO_RATIO = 552 / 302;
 
 let fontPromise;
 
@@ -51,23 +52,28 @@ export async function buildInvoicePdf(doc, company, logoDataUrl) {
     pdf.setFillColor(...RED);
     pdf.rect(0, 48, pageW, 2.4, "F");
 
+    const logoH = 16;
+    const logoW = logoH * LOGO_RATIO;
+    let textX = margin;
     if (logoDataUrl) {
       try {
-        pdf.addImage(logoDataUrl, "PNG", margin, 7, 36, 12);
+        pdf.addImage(logoDataUrl, "PNG", margin, 8, logoW, logoH);
+        textX = margin + logoW + 4;
       } catch {
         /* A bad logo should not block the PDF. */
       }
     }
 
+    const textW = Math.max(70, pageW - textX - margin - 50);
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(11);
-    const textTop = logoDataUrl ? 24 : 12;
-    pdf.text(company.name || "PrimeFlow Consulting Services", margin, textTop);
+    const nameLines = pdf.splitTextToSize(company.name || "PrimeFlow Consulting Services", textW);
+    pdf.text(nameLines.slice(0, 2), textX, 14);
     pdf.setFontSize(8);
     pdf.setTextColor(203, 213, 225);
     const contact = [company.address, company.phone, company.email].filter(Boolean);
-    const contactLines = pdf.splitTextToSize(contact.join("\n"), 105);
-    pdf.text(contactLines.slice(0, 3), margin, textTop + 5);
+    const contactLines = pdf.splitTextToSize(contact.join("\n"), textW);
+    pdf.text(contactLines.slice(0, 4), textX, 14 + nameLines.slice(0, 2).length * 5 + 1);
 
     const title = docLabel(doc.type);
     pdf.setFillColor(...RED);
@@ -112,24 +118,35 @@ export async function buildInvoicePdf(doc, company, logoDataUrl) {
 
   y = paintHeader();
 
+  const billWidth = pageW - margin * 2 - 8;
+  const addressLines = doc.clientAddress
+    ? pdf.splitTextToSize(String(doc.clientAddress), billWidth)
+    : [];
   const who = [doc.clientEmail, doc.clientPhone].filter(Boolean).join("   ·   ");
+  const whoLines = who ? pdf.splitTextToSize(who, billWidth) : [];
+  const billH = 16 + addressLines.length * 4 + whoLines.length * 4;
   pdf.setFillColor(...PAPER);
-  pdf.rect(margin, y, pageW - margin * 2, who ? 22 : 16, "F");
+  pdf.rect(margin, y, pageW - margin * 2, billH, "F");
   pdf.setFillColor(...RED);
-  pdf.rect(margin, y, 1.5, who ? 22 : 16, "F");
+  pdf.rect(margin, y, 1.5, billH, "F");
   pdf.setTextColor(...NAVY);
   pdf.setFontSize(8);
   pdf.text("Bill to", margin + 4, y + 6);
   pdf.setFontSize(11);
   pdf.text(doc.clientName || "—", margin + 4, y + 12);
-  if (who) {
+  let billY = y + 17;
+  if (addressLines.length) {
     pdf.setFontSize(8);
     pdf.setTextColor(...MUTED);
-    pdf.text(pdf.splitTextToSize(who, pageW - margin * 2 - 8), margin + 4, y + 17);
-    y += 28;
-  } else {
-    y += 22;
+    pdf.text(addressLines, margin + 4, billY);
+    billY += addressLines.length * 4;
   }
+  if (whoLines.length) {
+    pdf.setFontSize(8);
+    pdf.setTextColor(...MUTED);
+    pdf.text(whoLines, margin + 4, billY);
+  }
+  y += billH + 6;
 
   paintTableHead();
   const lines = doc.lines?.length ? doc.lines : [{ name: "", qty: 0, rate: 0 }];
@@ -193,6 +210,20 @@ export async function buildInvoicePdf(doc, company, logoDataUrl) {
     y += 5;
     pdf.text(bankLines, margin, y);
     y += bankLines.length * 4 + 4;
+  }
+
+  const note = String(doc.notes || "").trim();
+  if (note) {
+    const noteLines = pdf.splitTextToSize(note, pageW - margin * 2);
+    ensure(10 + noteLines.length * 4);
+    pdf.setTextColor(...NAVY);
+    pdf.setFontSize(9);
+    pdf.text("Notes", margin, y);
+    pdf.setTextColor(...MUTED);
+    pdf.setFontSize(8);
+    y += 5;
+    pdf.text(noteLines, margin, y);
+    y += noteLines.length * 4 + 4;
   }
 
   ensure(12);

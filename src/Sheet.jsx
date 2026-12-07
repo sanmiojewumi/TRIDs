@@ -41,10 +41,24 @@ export default function Sheet({ doc, company }) {
           <strong>Bill to</strong>
           <br />
           {doc.clientName || "—"}
-          <br />
-          {doc.clientEmail}
-          <br />
-          {doc.clientPhone}
+          {doc.clientAddress ? (
+            <>
+              <br />
+              {doc.clientAddress}
+            </>
+          ) : null}
+          {doc.clientEmail ? (
+            <>
+              <br />
+              {doc.clientEmail}
+            </>
+          ) : null}
+          {doc.clientPhone ? (
+            <>
+              <br />
+              {doc.clientPhone}
+            </>
+          ) : null}
         </div>
         <table>
           <thead>
@@ -92,6 +106,13 @@ export default function Sheet({ doc, company }) {
             <br />
             {company.bankAccountNumber}
           </div>
+        ) : null}
+        {doc.notes ? (
+          <p className="sheet-notes">
+            <strong>Notes</strong>
+            <br />
+            {doc.notes}
+          </p>
         ) : null}
         <p className="sheet-thanks">Thank you for choosing PrimeFlow Consulting Services.</p>
       </div>

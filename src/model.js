@@ -73,8 +73,56 @@ export function totals(doc, vatRate) {
   return { sub, vat, total: sub + vat };
 }
 
+export function docPrefix(type) {
+  if (type === "quote") return "PFQ";
+  if (type === "receipt") return "PFR";
+  return "PFI";
+}
+
 export function nextNumber(prefix, sequence) {
   return `${prefix}-${String(sequence).padStart(4, "0")}`;
+}
+
+export function validateDoc(doc) {
+  if (!String(doc.clientName || "").trim()) return "Enter the client name.";
+  const email = String(doc.clientEmail || "").trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return "Enter a valid email, or leave it blank.";
+  }
+  const named = (doc.lines || []).some((line) => String(line.name || "").trim());
+  if (!named) return "Add at least one line item with a description.";
+  const negative = (doc.lines || []).some(
+    (line) => Number(line.qty) < 0 || Number(line.rate) < 0,
+  );
+  if (negative) return "Quantity and rate cannot be negative.";
+  return "";
+}
+
+export function prepareDoc(doc) {
+  return {
+    ...doc,
+    clientName: String(doc.clientName || "").trim(),
+    clientEmail: String(doc.clientEmail || "").trim(),
+    clientPhone: String(doc.clientPhone || "").trim(),
+    clientAddress: String(doc.clientAddress || "").trim(),
+    notes: String(doc.notes || "").trim(),
+    lines: (doc.lines || [])
+      .map((line) => ({
+        name: String(line.name || "").trim(),
+        qty: Number(line.qty) || 0,
+        rate: Number(line.rate) || 0,
+      }))
+      .filter((line) => line.name),
+  };
+}
+
+export function validateClient(client) {
+  if (!String(client.name || "").trim()) return "Enter the client name.";
+  const email = String(client.email || "").trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return "Enter a valid email, or leave it blank.";
+  }
+  return "";
 }
 
 export function today() {

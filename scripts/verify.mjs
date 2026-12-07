@@ -61,6 +61,17 @@ await page.evaluateOnNewDocument(() => {
 });
 
 await page.goto(base, { waitUntil: "networkidle0" });
+const overflow = await page.evaluate(
+  () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+);
+if (overflow > 1) throw new Error(`Page scrolls sideways by ${overflow}px`);
+const logo = await page.$eval(".brand img", (img) => {
+  const rect = img.getBoundingClientRect();
+  return { rendered: rect.width / rect.height, natural: img.naturalWidth / img.naturalHeight };
+});
+if (Math.abs(logo.rendered - logo.natural) > 0.08) {
+  throw new Error(`Logo is stretched (${logo.rendered.toFixed(2)} vs ${logo.natural.toFixed(2)})`);
+}
 await page.click("button::-p-text(New invoice)");
 await page.waitForSelector("input[placeholder='email']");
 await page.type("input[placeholder='email']", "ada@example.com");
