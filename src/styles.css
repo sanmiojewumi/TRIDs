@@ -31,6 +31,7 @@ body {
   background: var(--navy);
   color: #fff;
   padding: 12px 14px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -132,7 +133,7 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   position: sticky;
-  top: 58px;
+  top: calc(env(safe-area-inset-top, 0px) + 76px);
   z-index: 15;
   background: var(--paper);
   padding: 2px 0 4px;

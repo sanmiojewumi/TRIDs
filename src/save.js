@@ -8,12 +8,31 @@ export function isNative() {
   return Boolean(window.Capacitor?.isNativePlatform?.());
 }
 
+function callNative(method, options) {
+  const cap = window.Capacitor;
+  if (typeof cap?.nativePromise === "function") {
+    return cap.nativePromise("SaveFolder", method, options || {});
+  }
+  throw new Error("This phone cannot open a folder. Install the latest app and try again.");
+}
+
 function plugin() {
   const cap = window.Capacitor;
-  if (!cap?.registerPlugin) {
-    throw new Error("This device cannot save into a folder. The PDF was not stored.");
+  if (!saveFolderPlugin) {
+    if (typeof cap?.registerPlugin === "function") {
+      saveFolderPlugin = cap.registerPlugin("SaveFolder");
+    } else if (typeof cap?.nativePromise === "function") {
+      saveFolderPlugin = {
+        requestAccess: () => callNative("requestAccess"),
+        createFolder: (options) => callNative("createFolder", options),
+        pick: () => callNative("pick"),
+        savePdf: (options) => callNative("savePdf", options),
+      };
+    }
   }
-  if (!saveFolderPlugin) saveFolderPlugin = cap.registerPlugin("SaveFolder");
+  if (!saveFolderPlugin) {
+    throw new Error("This phone cannot open a folder. Install the latest app and try again.");
+  }
   return saveFolderPlugin;
 }
 
