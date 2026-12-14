@@ -4,7 +4,15 @@ Phone diary for TRIDS callouts. One list for every insurer, so appointment times
 
 Your jobs stay on the phone. Nothing is sent to a server.
 
-## Put it on your phone
+## Install the Android app
+
+The install file is [release/TridsManager.apk](release/TridsManager.apk).
+
+On the phone, open that file (from the GitHub page, use Download). If Android asks, allow install from your browser or Files. The TRIDS logo is the app icon. Jobs stay on the phone.
+
+iPhone cannot install an APK. Use the home-screen steps below instead.
+
+## Put it on your phone from the browser
 
 On a computer, in this folder:
 

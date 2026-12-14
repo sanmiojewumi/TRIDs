@@ -6,15 +6,19 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
+    "build:android": "CAPACITOR=1 tsc --noEmit && CAPACITOR=1 vite build && cap sync android",
     "preview": "vite preview --host",
     "test": "node --experimental-strip-types --test src/clash.test.ts"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.2",

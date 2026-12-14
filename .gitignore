@@ -3,3 +3,10 @@ dist
 .DS_Store
 *.local
 dev-dist
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/captures
+android/.idea
+*.iml

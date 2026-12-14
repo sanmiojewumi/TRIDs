@@ -1,11 +1,13 @@
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+
+const forAndroid = process.env.CAPACITOR === "1";
 
 export default defineConfig({
   plugins: [
     react(),
-    VitePWA({
+    !forAndroid && VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "icon-96.png", "icon-512.png", "trids-logo.png"],
       manifest: {
@@ -27,7 +29,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}"],
       },
     }),
-  ],
+  ].filter(Boolean) as PluginOption[],
   server: { host: true },
   preview: { host: true },
 });
