@@ -20,7 +20,16 @@ export function DiaryScreen() {
 
   const matches = (job: Job) => {
     if (clientId && job.clientId !== clientId) return false;
-    const haystack = [job.policyholder, job.claimRef, job.postcode, job.address, job.diagnosis, job.partsNeeded, clientName(job.clientId)]
+    const haystack = [
+      job.policyholder,
+      job.claimRef,
+      job.postcode,
+      job.address,
+      job.diagnosis,
+      job.partsNeeded,
+      clientName(job.clientId),
+      ...job.charges.map((charge) => charge.description),
+    ]
       .join(" ")
       .toLowerCase();
     return haystack.includes(query.trim().toLowerCase());

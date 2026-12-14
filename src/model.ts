@@ -11,11 +11,18 @@ export const STATUSES = [
 
 export const PARTS = ["Not needed", "On van", "To order", "Ordered", "Arrived"] as const;
 
-export const JOB_TYPES = ["Breakdown", "Service", "Recall", "Parts fit", "Other"] as const;
+export const JOB_TYPES = ["Callout", "Revisit", "Service", "Recall", "Parts fit", "Other"] as const;
 
 export type Status = (typeof STATUSES)[number];
 export type PartsStatus = (typeof PARTS)[number];
 export type JobType = (typeof JOB_TYPES)[number];
+export type CalloutOutcome = "" | "fixed" | "revisit";
+
+export type Charge = {
+  id: string;
+  description: string;
+  amount: string;
+};
 
 export type Client = {
   id: string;
@@ -41,6 +48,8 @@ export type Job = {
   partsNeeded: string;
   partsStatus: PartsStatus;
   amount: string;
+  charges: Charge[];
+  outcome: CalloutOutcome;
   revisit: boolean;
   revisitDate: string;
   portalBooked: boolean;
@@ -131,7 +140,28 @@ export function formatGBP(amount: string): string {
   if (!amount.trim()) return "";
   const value = Number(amount);
   if (Number.isNaN(value)) return amount;
+  return formatGBPValue(value);
+}
+
+export function formatGBPValue(value: number): string {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(value);
+}
+
+export function jobTotal(job: Pick<Job, "amount" | "charges">): number {
+  const first = Number(job.amount);
+  const extra = (job.charges ?? []).reduce((sum, charge) => {
+    const value = Number(charge.amount);
+    return sum + (Number.isNaN(value) ? 0 : value);
+  }, 0);
+  return (Number.isNaN(first) ? 0 : first) + extra;
+}
+
+export function hasMoney(job: Pick<Job, "amount" | "charges">): boolean {
+  return job.amount.trim() !== "" || (job.charges ?? []).some((charge) => charge.amount.trim() || charge.description.trim());
+}
+
+export function isCallout(job: Pick<Job, "jobType" | "linkedFromId">): boolean {
+  return !job.linkedFromId && job.jobType !== "Revisit";
 }
 
 export function clock(value: string): string {
@@ -151,12 +181,14 @@ export function blankJob(partial: Partial<Job> = {}): Job {
     address: "",
     postcode: "",
     phone: "",
-    jobType: "Breakdown",
+    jobType: "Callout",
     status: "Booked",
     diagnosis: "",
     partsNeeded: "",
     partsStatus: "Not needed",
     amount: "",
+    charges: [],
+    outcome: "",
     revisit: false,
     revisitDate: "",
     portalBooked: false,

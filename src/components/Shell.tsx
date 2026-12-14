@@ -11,12 +11,12 @@ import { TodayScreen } from "../screens/Today";
 
 const INSTALL_KEY = "trids-manager-install-hidden";
 
-function screenTitle(path: string): string {
+function screenTitle(path: string, search: string): string {
   if (path === "/") return "Today";
   if (path.startsWith("/diary")) return "Diary";
   if (path.startsWith("/clients")) return "Clients";
   if (path.endsWith("/edit")) return "Edit job";
-  if (path.startsWith("/job/new")) return "New job";
+  if (path.startsWith("/job/new")) return search.includes("from=") ? "Revisit" : "New callout";
   if (path.startsWith("/job/")) return "Job";
   return "Trids Manager";
 }
@@ -90,7 +90,7 @@ export function Shell() {
   const todayJobs = jobs.filter((job) => job.date === today);
   const clashToday = todayJobs.some((job) => findIssues(job, todayJobs).overlaps.length > 0);
   const chaseCount = jobs.filter((job) => needsChase(job, today) && job.date !== today).length;
-  const title = screenTitle(location.pathname);
+  const title = screenTitle(location.pathname, location.search);
 
   return (
     <div className="phone">

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { clientColour, clock, formatGBP, type Job } from "../model";
+import { clientColour, clock, formatGBPValue, hasMoney, jobTotal, type Job } from "../model";
 
 export function JobCard({
   job,
@@ -12,7 +12,7 @@ export function JobCard({
   clash?: boolean;
   tight?: boolean;
 }) {
-  const money = formatGBP(job.amount);
+  const money = hasMoney(job) ? formatGBPValue(jobTotal(job)) : "";
   const className = `job${clash ? " clash" : ""}${!clash && tight ? " tight" : ""}`;
   return (
     <Link to={`/job/${job.id}`} className={className}>
@@ -31,10 +31,10 @@ export function JobCard({
         <i style={{ background: clientColour(job.clientId) }} />
         {clientName}
       </p>
-      <h3>{job.policyholder || job.claimRef || "Unnamed job"}</h3>
-      <p className="muted ellipsis">
-        {[job.postcode.toUpperCase(), job.address].filter(Boolean).join(" · ") || "No address yet"}
-      </p>
+      <h3 className="ellipsis">
+        {[job.policyholder, job.claimRef].filter(Boolean).join(" · ") || "Unnamed job"}
+      </h3>
+      <p className="muted ellipsis">{[job.address, job.postcode.toUpperCase()].filter(Boolean).join(", ") || "No address yet"}</p>
       {job.diagnosis ? <p className="ellipsis">{job.diagnosis}</p> : null}
       {job.partsNeeded ? (
         <p className="ellipsis muted">

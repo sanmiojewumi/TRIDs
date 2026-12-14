@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { findIssues, gapMinutes } from "../clash";
-import { JOB_TYPES, PARTS, STATUSES, blankJob, todayISO, type Job } from "../model";
+import { Charges } from "../components/Charges";
+import { JOB_TYPES, PARTS, STATUSES, blankJob, isCallout, todayISO, type Job } from "../model";
 import { useStore } from "../store";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -32,12 +33,11 @@ export function JobForm() {
         address: from.address,
         postcode: from.postcode,
         phone: from.phone,
-        jobType: "Parts fit",
+        jobType: "Revisit",
         status: "Booked",
         diagnosis: from.diagnosis,
         partsNeeded: from.partsNeeded,
         partsStatus: from.partsStatus === "Not needed" ? "To order" : from.partsStatus,
-        amount: from.amount,
         notes: from.notes,
         linkedFromId: from.id,
       });
@@ -100,7 +100,10 @@ export function JobForm() {
         save();
       }}
     >
-      {draft.linkedFromId ? <p className="banner quiet">Revisit for {clientName(draft.clientId) || "the original job"}.</p> : null}
+      {draft.linkedFromId ? <p className="banner quiet">Revisit for {clientName(draft.clientId) || "the original callout"}.</p> : null}
+      {isCallout(draft) ? (
+        <p className="hint">A callout is the first visit. Fix it that day, or diagnose it and arrange a revisit from the job.</p>
+      ) : null}
 
       <section className="card">
         <h2>When</h2>
@@ -182,9 +185,25 @@ export function JobForm() {
           </button>
         )}
         <p className="hint">Put the time in here first, then book it on their portal.</p>
-        <Field label="Claim or job ref">
-          <input value={draft.claimRef} onChange={(event) => set("claimRef", event.target.value)} autoCapitalize="characters" />
+        <div className="split">
+          <Field label="Policyholder">
+            <input value={draft.policyholder} onChange={(event) => set("policyholder", event.target.value)} />
+          </Field>
+          <Field label="Claim ref">
+            <input value={draft.claimRef} onChange={(event) => set("claimRef", event.target.value)} autoCapitalize="characters" />
+          </Field>
+        </div>
+        <Field label="Phone">
+          <input type="tel" inputMode="tel" value={draft.phone} onChange={(event) => set("phone", event.target.value)} />
         </Field>
+        <div className="split address-line">
+          <Field label="Address">
+            <input value={draft.address} onChange={(event) => set("address", event.target.value)} />
+          </Field>
+          <Field label="Postcode">
+            <input value={draft.postcode} onChange={(event) => set("postcode", event.target.value)} autoCapitalize="characters" />
+          </Field>
+        </div>
         <Field label="Job type">
           <select value={draft.jobType} onChange={(event) => set("jobType", event.target.value)}>
             {JOB_TYPES.map((type) => (
@@ -203,22 +222,6 @@ export function JobForm() {
           <input type="checkbox" checked={draft.portalBooked} onChange={(event) => set("portalBooked", event.target.checked)} />
           Booked on their portal
         </label>
-      </section>
-
-      <section className="card">
-        <h2>Where</h2>
-        <Field label="Policyholder">
-          <input value={draft.policyholder} onChange={(event) => set("policyholder", event.target.value)} />
-        </Field>
-        <Field label="Phone">
-          <input type="tel" inputMode="tel" value={draft.phone} onChange={(event) => set("phone", event.target.value)} />
-        </Field>
-        <Field label="Address">
-          <textarea rows={2} value={draft.address} onChange={(event) => set("address", event.target.value)} />
-        </Field>
-        <Field label="Postcode">
-          <input value={draft.postcode} onChange={(event) => set("postcode", event.target.value)} autoCapitalize="characters" />
-        </Field>
       </section>
 
       <section className="card">
@@ -248,6 +251,7 @@ export function JobForm() {
             }}
           />
         </Field>
+        <Charges job={draft} onChange={setDraft} showFirst={false} />
       </section>
 
       <section className="card">

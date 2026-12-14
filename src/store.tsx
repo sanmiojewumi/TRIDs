@@ -6,6 +6,8 @@ import {
   isPartsStatus,
   isStatus,
   uid,
+  type CalloutOutcome,
+  type Charge,
   type Client,
   type Job,
 } from "./model";
@@ -42,6 +44,17 @@ function normaliseClient(value: unknown): Client | null {
   };
 }
 
+function normaliseCharge(value: unknown): Charge | null {
+  if (!value || typeof value !== "object") return null;
+  const charge = value as Partial<Charge>;
+  if (typeof charge.id !== "string") return null;
+  return { id: charge.id, description: text(charge.description), amount: text(charge.amount) };
+}
+
+function normaliseOutcome(value: unknown): CalloutOutcome {
+  return value === "fixed" || value === "revisit" ? value : "";
+}
+
 function normaliseJob(value: unknown): Job | null {
   if (!value || typeof value !== "object") return null;
   const job = value as Partial<Job>;
@@ -59,12 +72,14 @@ function normaliseJob(value: unknown): Job | null {
     address: text(job.address),
     postcode: text(job.postcode),
     phone: text(job.phone),
-    jobType: text(job.jobType, "Breakdown"),
+    jobType: text(job.jobType, "Callout"),
     status: isStatus(job.status) ? job.status : "Booked",
     diagnosis: text(job.diagnosis),
     partsNeeded: text(job.partsNeeded),
     partsStatus: isPartsStatus(job.partsStatus) ? job.partsStatus : "Not needed",
     amount: text(job.amount),
+    charges: Array.isArray(job.charges) ? job.charges.map(normaliseCharge).filter((charge): charge is Charge => charge != null) : [],
+    outcome: normaliseOutcome(job.outcome),
     revisit: Boolean(job.revisit),
     revisitDate: text(job.revisitDate),
     portalBooked: Boolean(job.portalBooked),

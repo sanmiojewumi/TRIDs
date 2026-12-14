@@ -34,7 +34,10 @@ The TRIDS logo is the icon.
 
 - **Today** is the day’s visits, anything overdue, and jobs waiting on parts.
 - **Diary** is one day at a time, with a bar for the hours. Overlapping times turn red. A gap under 30 minutes is marked as a tight run. A blank finish counts as an hour and a half.
-- **New job** asks you to pick a client. Preferred Home Emergency, Corgi Home Plan, Your Repair, Symple and Emergency Hero are already on the list. Add any other client from the form or from **Clients**.
+- **New callout** is the first visit. Pick the client, with the policyholder and claim ref together, and the address and postcode together. Preferred Home Emergency, Corgi Home Plan, Your Repair, Symple and Emergency Hero are already on the list.
+- After the visit, open the callout and choose **Fixed on this visit** or **Diagnose and arrange a revisit**.
+- Add further amounts on the job, each with what it was for. The total includes the first amount and those extras.
+- **Mark as completed** when the work is done.
 - Book the time here before you confirm it on their portal, then tick **Booked on their portal**.
 - Open a job and tap the status as the day moves: Booked, On site, Diagnosed, Awaiting parts, Revisit booked, Complete, Invoiced, Paid.
 - **Book revisit** copies the claim into a new visit. Do that when you know the part date, not when you have only just ordered it.
