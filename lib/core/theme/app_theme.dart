@@ -1,114 +1,94 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_spacing.dart';
 
-/// Material 3 themes modelled on premium automotive dashboards.
+/// Material 3 themes for the luxury IM6 SmartDrive interface.
 class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    final ColorScheme scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.electricBlueDark,
-      brightness: Brightness.light,
+    const ColorScheme scheme = ColorScheme.light(
       primary: AppColors.electricBlueDark,
+      onPrimary: Colors.white,
+      secondary: AppColors.electricBlueDark,
       surface: AppColors.lightSurface,
+      onSurface: AppColors.lightText,
+      onSurfaceVariant: AppColors.lightMuted,
+      surfaceContainerHighest: AppColors.lightSurfaceAlt,
+      outline: AppColors.lightBorder,
+      error: AppColors.danger,
     );
-
-    return _base(scheme).copyWith(
-      scaffoldBackgroundColor: AppColors.lightGrey,
-      cardTheme: _cardTheme(AppColors.lightSurface),
-      navigationBarTheme: _navTheme(
-        background: AppColors.lightSurface,
-        indicator: AppColors.electricBlueDark.withValues(alpha: 0.12),
-      ),
-    );
+    return _base(scheme, AppColors.lightBackground);
   }
 
   static ThemeData dark() {
     const ColorScheme scheme = ColorScheme.dark(
       primary: AppColors.electricBlue,
       onPrimary: Colors.white,
-      secondary: AppColors.cyan,
-      surface: AppColors.graphite,
-      onSurface: Color(0xFFF4F7FB),
-      onSurfaceVariant: AppColors.muted,
-      surfaceContainerHighest: AppColors.graphiteElevated,
+      secondary: AppColors.electricBlue,
+      surface: AppColors.darkSurface,
+      onSurface: AppColors.darkText,
+      onSurfaceVariant: AppColors.darkMuted,
+      surfaceContainerHighest: AppColors.darkSurfaceAlt,
+      outline: AppColors.darkBorder,
       error: AppColors.danger,
     );
-
-    return _base(scheme).copyWith(
-      scaffoldBackgroundColor: AppColors.nearBlack,
-      cardTheme: _cardTheme(AppColors.graphiteElevated),
-      navigationBarTheme: _navTheme(
-        background: const Color(0xFF0C1016),
-        indicator: AppColors.electricBlue.withValues(alpha: 0.18),
-      ),
-    );
+    return _base(scheme, AppColors.darkBackground);
   }
 
-  static ThemeData _base(ColorScheme scheme) {
+  static ThemeData _base(ColorScheme scheme, Color scaffold) {
+    final Typography typography = Typography.material2021();
+    final TextTheme textTheme =
+        (scheme.brightness == Brightness.dark
+                ? typography.white
+                : typography.black)
+            .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
+
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Roboto',
       colorScheme: scheme,
-      visualDensity: VisualDensity.standard,
+      scaffoldBackgroundColor: scaffold,
+      textTheme: textTheme.copyWith(
+        headlineMedium: textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.4,
+        ),
+        titleMedium: textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
+        ),
+        labelSmall: textTheme.labelSmall?.copyWith(
+          letterSpacing: 0.8,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       appBarTheme: AppBarTheme(
-        centerTitle: true,
+        centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.transparent,
+        backgroundColor: scaffold,
         foregroundColor: scheme.onSurface,
-        titleTextStyle: TextStyle(
-          color: scheme.onSurface,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.2,
+      ),
+      cardTheme: CardThemeData(
+        color: scheme.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          side: BorderSide(color: scheme.outline.withValues(alpha: 0.7)),
         ),
       ),
+      dividerColor: scheme.outline.withValues(alpha: 0.6),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(AppSpacing.minTouch),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           ),
         ),
       ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      ),
-      dividerColor: scheme.onSurface.withValues(alpha: 0.08),
-    );
-  }
-
-  static NavigationBarThemeData _navTheme({
-    required Color background,
-    required Color indicator,
-  }) {
-    return NavigationBarThemeData(
-      backgroundColor: background,
-      indicatorColor: indicator,
-      height: 68,
-      labelTextStyle: WidgetStateProperty.resolveWith((states) {
-        final bool selected = states.contains(WidgetState.selected);
-        return TextStyle(
-          fontSize: 11,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          letterSpacing: 0.3,
-        );
-      }),
-    );
-  }
-
-  static CardThemeData _cardTheme(Color color) {
-    return CardThemeData(
-      color: color,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
     );
   }
 }

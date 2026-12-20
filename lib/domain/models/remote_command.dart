@@ -129,6 +129,5 @@ class RemoteCommandResult {
   final String? vehicleStateSummary;
 
   bool get isSuccess =>
-      status == RemoteCommandStatus.acknowledged &&
-      vehicleStateSummary != null;
+      status == RemoteCommandStatus.acknowledged && vehicleStateSummary != null;
 }

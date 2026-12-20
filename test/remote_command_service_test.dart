@@ -62,46 +62,54 @@ void main() {
     expect(auditLog.entries, hasLength(1));
   });
 
-  test('full vehicle activation stays unavailable without a verified API', () async {
-    final RemoteCommandService service = RemoteCommandService(
-      authGateway: _SignedInAuthGateway(),
-      integration: integration,
-      auditLog: auditLog,
-    );
+  test(
+    'full vehicle activation stays unavailable without a verified API',
+    () async {
+      final RemoteCommandService service = RemoteCommandService(
+        authGateway: _SignedInAuthGateway(),
+        integration: integration,
+        auditLog: auditLog,
+      );
 
-    final RemoteCommandRequest request = service.createRequest(
-      type: RemoteCommandType.fullVehicleActivation,
-      confirmation: const RemoteCommandConfirmation(explicitlyConfirmed: true),
-    );
-    final RemoteCommandResult result = await service.execute(request);
+      final RemoteCommandRequest request = service.createRequest(
+        type: RemoteCommandType.fullVehicleActivation,
+        confirmation: const RemoteCommandConfirmation(
+          explicitlyConfirmed: true,
+        ),
+      );
+      final RemoteCommandResult result = await service.execute(request);
 
-    expect(result.isSuccess, isFalse);
-    expect(result.status, RemoteCommandStatus.unavailable);
-    expect(result.message.toLowerCase(), contains('not yet been configured'));
-  });
+      expect(result.isSuccess, isFalse);
+      expect(result.status, RemoteCommandStatus.unavailable);
+      expect(result.message.toLowerCase(), contains('not yet been configured'));
+    },
+  );
 
-  test('power-off is blocked without a confirmed stationary Park state', () async {
-    final RemoteCommandService service = RemoteCommandService(
-      authGateway: _SignedInAuthGateway(),
-      integration: integration,
-      auditLog: auditLog,
-    );
+  test(
+    'power-off is blocked without a confirmed stationary Park state',
+    () async {
+      final RemoteCommandService service = RemoteCommandService(
+        authGateway: _SignedInAuthGateway(),
+        integration: integration,
+        auditLog: auditLog,
+      );
 
-    final RemoteCommandRequest request = service.createRequest(
-      type: RemoteCommandType.powerOff,
-      confirmation: const RemoteCommandConfirmation(
-        explicitlyConfirmed: true,
-        confirmedStationaryInPark: true,
-      ),
-    );
-    final RemoteCommandResult result = await service.execute(request);
+      final RemoteCommandRequest request = service.createRequest(
+        type: RemoteCommandType.powerOff,
+        confirmation: const RemoteCommandConfirmation(
+          explicitlyConfirmed: true,
+          confirmedStationaryInPark: true,
+        ),
+      );
+      final RemoteCommandResult result = await service.execute(request);
 
-    expect(result.isSuccess, isFalse);
-    expect(
-      result.status,
-      anyOf(RemoteCommandStatus.unavailable, RemoteCommandStatus.rejected),
-    );
-  });
+      expect(result.isSuccess, isFalse);
+      expect(
+        result.status,
+        anyOf(RemoteCommandStatus.unavailable, RemoteCommandStatus.rejected),
+      );
+    },
+  );
 
   test('replayed nonces are rejected', () async {
     final RemoteCommandService service = RemoteCommandService(

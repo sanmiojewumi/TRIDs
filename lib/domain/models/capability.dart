@@ -8,11 +8,7 @@ enum CapabilityVerification {
 }
 
 /// Connectivity channel used by a feature.
-enum ConnectivityChannel {
-  manufacturerTelematics,
-  diagnosticAdapter,
-  none,
-}
+enum ConnectivityChannel { manufacturerTelematics, diagnosticAdapter, none }
 
 /// A vehicle capability and the evidence behind it.
 class VehicleCapability {
@@ -32,8 +28,7 @@ class VehicleCapability {
   final CapabilityVerification verification;
   final String summary;
 
-  bool get isAvailableForUse =>
-      verification == CapabilityVerification.verified;
+  bool get isAvailableForUse => verification == CapabilityVerification.verified;
 
   String get verificationLabel {
     switch (verification) {

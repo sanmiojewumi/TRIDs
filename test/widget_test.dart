@@ -14,20 +14,51 @@ Future<void> _pumpApp(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('dashboard shows disconnected unavailable state without sample readings', (
-    WidgetTester tester,
-  ) async {
-    await _pumpApp(tester);
+  testWidgets(
+    'dashboard shows disconnected unavailable state without sample readings',
+    (WidgetTester tester) async {
+      await _pumpApp(tester);
 
-    expect(find.text('IM6 SmartDrive'), findsWidgets);
-    expect(find.text('MG IM6'), findsOneWidget);
-    expect(find.text('NOT CONNECTED'), findsWidgets);
-    expect(find.text('DATA UNAVAILABLE'), findsWidgets);
-    expect(find.textContaining('Vehicle integration has not yet been configured'), findsWidgets);
-    expect(find.textContaining('%'), findsNothing);
-    expect(find.text('82'), findsNothing);
-    expect(find.text('388'), findsNothing);
-  });
+      expect(find.text('IM6 SmartDrive'), findsWidgets);
+      expect(find.text('MG IM6'), findsWidgets);
+      expect(find.text('2026  |  100 Long Range  |  UK'), findsOneWidget);
+      expect(find.text('Not Connected'), findsWidgets);
+      expect(find.text('NOT CONNECTED'), findsNothing);
+      expect(find.text('DATA UNAVAILABLE'), findsWidgets);
+
+      await tester.scrollUntilVisible(
+        find.text('Lock'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Lock'), findsOneWidget);
+      expect(find.text('Unlock'), findsOneWidget);
+      expect(find.text('Climate'), findsOneWidget);
+      expect(find.text('Locate'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Electrical Wake-Up'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Electrical Wake-Up'), findsOneWidget);
+      expect(find.text('Full Vehicle Activation'), findsOneWidget);
+      expect(find.text('Power Off'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.textContaining('Vehicle integration has not yet been configured'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.textContaining('Vehicle integration has not yet been configured'),
+        findsWidgets,
+      );
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.text('82'), findsNothing);
+      expect(find.text('388'), findsNothing);
+    },
+  );
 
   testWidgets('primary navigation opens health, drive, service and assistant', (
     WidgetTester tester,
@@ -81,5 +112,37 @@ void main() {
 
     expect(find.text('Command not completed'), findsOneWidget);
     expect(find.text('Vehicle acknowledged'), findsNothing);
+  });
+
+  testWidgets('dashboard lays out on a compact Android phone', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: Im6SmartDriveApp()));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('IM6 SmartDrive'), findsWidgets);
+    expect(find.text('HOME'), findsOneWidget);
+  });
+
+  testWidgets('dashboard lays out on a compact iPhone', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: Im6SmartDriveApp()));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('MG IM6'), findsWidgets);
+    expect(find.text('AI'), findsOneWidget);
   });
 }

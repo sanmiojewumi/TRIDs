@@ -28,7 +28,8 @@ class UnconfiguredVehicleIntegration implements VehicleIntegration {
   @override
   Future<RemoteCommandResult> sendCommand(RemoteCommandRequest request) async {
     final VehicleCapability? capability = _capabilityFor(request.type);
-    final String reason = capability?.summary ??
+    final String reason =
+        capability?.summary ??
         'No authorised vehicle interface is configured for this command.';
 
     return RemoteCommandResult(

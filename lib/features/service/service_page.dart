@@ -1,34 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
-import '../../core/widgets/status_chip.dart';
-import '../../core/widgets/unavailable_banner.dart';
 
-/// Maintenance centre shell. Records are added in Phase 3.
+/// Maintenance centre using the shared luxury design language.
 class ServicePage extends StatelessWidget {
   const ServicePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
       children: const <Widget>[
         SectionHeader(
           title: 'Maintenance centre',
-          subtitle:
-              'Service history, MOT, insurance and reminders will be stored against your account.',
+          subtitle: 'MOT, insurance, tyres, reminders and expenses will be stored against your account.',
         ),
-        _ServiceRow(label: 'MOT expiry'),
-        SizedBox(height: 10),
-        _ServiceRow(label: 'Insurance expiry'),
-        SizedBox(height: 10),
-        _ServiceRow(label: 'Next service'),
-        SizedBox(height: 16),
-        UnavailableBanner(
-          title: 'NO MAINTENANCE RECORDS',
+        AppCard(
+          child: Column(
+            children: <Widget>[
+              _ServiceRow(label: 'MOT expiry'),
+              _ServiceRow(label: 'Insurance expiry'),
+              _ServiceRow(label: 'Tyres'),
+              _ServiceRow(label: 'Next service'),
+              _ServiceRow(label: 'Expenses'),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacing.md),
+        EmptyState(
+          title: 'No maintenance records',
           message:
               'No service, tyre, brake or expense records have been added yet.',
+          icon: Icons.build_outlined,
         ),
       ],
     );
@@ -42,11 +48,17 @@ class _ServiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: <Widget>[
           Expanded(child: Text(label)),
-          const StatusChip(label: 'DATA UNAVAILABLE'),
+          Text(
+            'DATA UNAVAILABLE',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

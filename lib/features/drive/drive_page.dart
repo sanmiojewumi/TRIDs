@@ -1,43 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
-import '../../core/widgets/unavailable_banner.dart';
 
-/// Driving analytics shell. Location is collected only with permission.
+/// Driving analytics using the shared luxury design language.
 class DrivePage extends StatelessWidget {
   const DrivePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
       children: const <Widget>[
         SectionHeader(
           title: 'Driving analytics',
-          subtitle:
-              'Journey history, efficiency and routes will use genuine records only.',
+          subtitle: 'Journey history, mileage, energy and efficiency use genuine records only.',
         ),
         Row(
           children: <Widget>[
-            Expanded(child: _StatCard(label: 'Total mileage')),
-            SizedBox(width: 12),
-            Expanded(child: _StatCard(label: 'Total time')),
+            Expanded(child: _StatCard(label: 'Mileage')),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(child: _StatCard(label: 'Energy')),
           ],
         ),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpacing.sm),
         Row(
           children: <Widget>[
-            Expanded(child: _StatCard(label: 'Trips')),
-            SizedBox(width: 12),
-            Expanded(child: _StatCard(label: 'Energy used')),
+            Expanded(child: _StatCard(label: 'Efficiency')),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(child: _StatCard(label: 'Journeys')),
           ],
         ),
-        SizedBox(height: 16),
-        UnavailableBanner(
-          title: 'NO JOURNEYS',
-          message:
-              'No driving records are available. Location data will be collected only after you grant permission.',
+        SizedBox(height: AppSpacing.md),
+        EmptyState(
+          title: 'No journeys',
+          message: 'No driving records are available. Location data will be collected only after you grant permission.',
+          icon: Icons.route_outlined,
         ),
       ],
     );
@@ -57,9 +57,8 @@ class _StatCard extends StatelessWidget {
         children: <Widget>[
           Text(
             '—',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Text(label),
@@ -68,7 +67,6 @@ class _StatCard extends StatelessWidget {
             'DATA UNAVAILABLE',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ],

@@ -5,10 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/routing/app_routes.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/section_header.dart';
-import '../../core/widgets/vehicle_illustration.dart';
 import '../../providers/app_providers.dart';
 
-/// Settings, appearance, vehicle profile and account entry points.
+/// Settings for profile, vehicle, connections, notifications, appearance and privacy.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
@@ -19,28 +18,8 @@ class SettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
-          const VehicleIllustration(height: 140),
-          const SizedBox(height: 8),
-          const AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Charging and climate',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
-                SizedBox(height: 8),
-                Text('Charging limit: DATA UNAVAILABLE'),
-                SizedBox(height: 4),
-                Text('Scheduled charging: DATA UNAVAILABLE'),
-                SizedBox(height: 4),
-                Text('Pre-conditioning: DATA UNAVAILABLE'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
           const SectionHeader(title: 'Appearance'),
           AppCard(
             child: RadioGroup<ThemeMode>(
@@ -69,15 +48,20 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Vehicle and account'),
+          const SectionHeader(title: 'Account and vehicle'),
+          _SettingsLink(
+            icon: Icons.person_outline,
+            label: 'Profile',
+            onTap: () => context.push(AppRoutes.account),
+          ),
           _SettingsLink(
             icon: Icons.directions_car_outlined,
-            label: 'Vehicle profile',
+            label: 'Vehicle configuration',
             onTap: () => context.push(AppRoutes.vehicle),
           ),
           _SettingsLink(
             icon: Icons.link_outlined,
-            label: 'Connection status',
+            label: 'Connections',
             onTap: () => context.push(AppRoutes.connection),
           ),
           _SettingsLink(
@@ -86,14 +70,27 @@ class SettingsPage extends ConsumerWidget {
             onTap: () => context.push(AppRoutes.remote),
           ),
           _SettingsLink(
-            icon: Icons.notifications_outlined,
+            icon: Icons.notifications_none,
             label: 'Notifications',
             onTap: () => context.push(AppRoutes.notifications),
           ),
-          _SettingsLink(
-            icon: Icons.person_outline,
-            label: 'Account',
-            onTap: () => context.push(AppRoutes.account),
+          const SizedBox(height: 12),
+          const SectionHeader(title: 'Security and privacy'),
+          const AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Remote commands require authentication, confirmation and vehicle acknowledgement.',
+                ),
+                SizedBox(height: 8),
+                Text('Location is collected only with permission.'),
+                SizedBox(height: 8),
+                Text(
+                  'API keys and vehicle credentials are never stored in the mobile source.',
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -120,10 +117,10 @@ class _SettingsLink extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: <Widget>[
-            Icon(icon),
+            Icon(icon, size: 20),
             const SizedBox(width: 12),
             Expanded(child: Text(label)),
-            const Icon(Icons.chevron_right),
+            const Icon(Icons.chevron_right, size: 18),
           ],
         ),
       ),

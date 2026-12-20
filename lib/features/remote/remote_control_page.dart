@@ -5,7 +5,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/control_tile.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_chip.dart';
-import '../../core/widgets/vehicle_illustration.dart';
+import '../../core/widgets/vehicle_image_placeholder.dart';
 import '../../domain/models/audit_entry.dart';
 import '../../domain/models/capability.dart';
 import '../../domain/models/remote_command.dart';
@@ -36,62 +36,51 @@ class RemoteControlPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
-          const VehicleIllustration(
-            view: VehicleIllustrationView.top,
-            height: 200,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Cabin climate',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          const VehicleImagePlaceholder(height: 132),
+          const SizedBox(height: 16),
+          Text('Cabin climate', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(
             'DATA UNAVAILABLE',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 108,
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: ControlTile(
-                    icon: Icons.ac_unit,
-                    label: 'A/C',
-                    onTap: () => _showClimateUnavailable(context),
-                  ),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: ControlTile(
+                  icon: Icons.ac_unit,
+                  label: 'A/C',
+                  enabled: true,
+                  onTap: () => _showClimateUnavailable(context),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ControlTile(
-                    icon: Icons.whatshot_outlined,
-                    label: 'Heating',
-                    onTap: () => _showClimateUnavailable(context),
-                  ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ControlTile(
+                  icon: Icons.whatshot_outlined,
+                  label: 'Heating',
+                  enabled: true,
+                  onTap: () => _showClimateUnavailable(context),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ControlTile(
-                    icon: Icons.air,
-                    label: 'Cooling',
-                    onTap: () => _showClimateUnavailable(context),
-                  ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ControlTile(
+                  icon: Icons.air,
+                  label: 'Cooling',
+                  enabled: true,
+                  onTap: () => _showClimateUnavailable(context),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           const SectionHeader(
             title: 'Authorised commands',
-            subtitle:
-                'Every command authenticates the user, checks vehicle state, requires confirmation and waits for a verified result. A submitted command is not a completed command.',
+            subtitle: 'Every command authenticates the user, checks vehicle state, requires confirmation and waits for a verified result. A submitted command is not a completed command.',
           ),
           ..._commands.map(
             (RemoteCommandType type) => Padding(
@@ -102,8 +91,7 @@ class RemoteControlPage extends ConsumerWidget {
           const SizedBox(height: 8),
           const SectionHeader(
             title: 'Cabin temperature',
-            subtitle:
-                'Temperature adjustment stays unavailable until a genuine climate interface is connected.',
+            subtitle: 'Temperature adjustment stays unavailable until a genuine climate interface is connected.',
           ),
           const AppCard(
             child: Text(
@@ -186,9 +174,7 @@ class _CommandCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   type.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               if (type.requirementId != null)
@@ -237,7 +223,8 @@ class _CommandCard extends ConsumerWidget {
                     const Text(
                       'This request will authenticate, check vehicle state, and wait for a verified result. Success will not be assumed.',
                     ),
-                    if (type == RemoteCommandType.fullVehicleActivation) ...<Widget>[
+                    if (type ==
+                        RemoteCommandType.fullVehicleActivation) ...<Widget>[
                       const SizedBox(height: 12),
                       const Text(
                         'READY mode currently requires a valid key, driver presence and brake application according to the IM6 owner documentation. This app will not bypass those protections.',
@@ -301,7 +288,9 @@ class _CommandCard extends ConsumerWidget {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: Text(result.isSuccess ? 'Vehicle acknowledged' : 'Command not completed'),
+          title: Text(
+            result.isSuccess ? 'Vehicle acknowledged' : 'Command not completed',
+          ),
           content: Text(result.message),
           actions: <Widget>[
             FilledButton(

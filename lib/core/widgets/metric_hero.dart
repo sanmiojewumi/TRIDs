@@ -4,11 +4,7 @@ import '../../domain/models/vehicle_reading.dart';
 
 /// Large dashboard metric. Unavailable readings never show a sample number.
 class MetricHero extends StatelessWidget {
-  const MetricHero({
-    super.key,
-    required this.reading,
-    required this.caption,
-  });
+  const MetricHero({super.key, required this.reading, required this.caption});
 
   final VehicleReading<dynamic> reading;
   final String caption;

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Rounded surface used throughout the application.
+import '../theme/app_spacing.dart';
+
+/// Refined dashboard surface with a subtle silver border.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpacing.md),
     this.onTap,
   });
 
@@ -18,9 +20,7 @@ class AppCard extends StatelessWidget {
     final Widget content = Padding(padding: padding, child: child);
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? content
-          : InkWell(onTap: onTap, child: content),
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/vehicle_image_placeholder.dart';
 import '../../domain/models/vehicle_identity.dart';
 import '../../providers/app_providers.dart';
 
@@ -15,22 +16,27 @@ class VehicleProfilePage extends ConsumerWidget {
     final VehicleIdentity identity = ref.watch(vehicleIdentityProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Vehicle profile')),
+      appBar: AppBar(title: const Text('Vehicle configuration')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
+          const VehicleImagePlaceholder(height: 132),
+          const SizedBox(height: 16),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   identity.displayName,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${identity.year}  |  ${identity.variant}  |  UK',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(identity.subtitle),
               ],
             ),
           ),
@@ -41,16 +47,18 @@ class VehicleProfilePage extends ConsumerWidget {
           _ProfileRow(label: 'Model year', value: '${identity.year}'),
           _ProfileRow(label: 'Variant', value: identity.variant),
           _ProfileRow(label: 'Market', value: identity.market),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           const SectionHeader(
             title: 'Live vehicle data',
-            subtitle:
-                'Registration, VIN, mileage and software version stay unavailable until they are entered by the owner or read from an authorised source.',
+            subtitle: 'Registration, VIN, mileage and software version stay unavailable until they are entered by the owner or read from an authorised source.',
           ),
           const _ProfileRow(label: 'VIN', value: 'DATA UNAVAILABLE'),
           const _ProfileRow(label: 'Registration', value: 'DATA UNAVAILABLE'),
           const _ProfileRow(label: 'Odometer', value: 'DATA UNAVAILABLE'),
-          const _ProfileRow(label: 'Software version', value: 'DATA UNAVAILABLE'),
+          const _ProfileRow(
+            label: 'Software version',
+            value: 'DATA UNAVAILABLE',
+          ),
         ],
       ),
     );
@@ -71,9 +79,13 @@ class _ProfileRow extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(child: Text(label)),
-            Text(
-              value,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),

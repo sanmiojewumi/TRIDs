@@ -19,8 +19,7 @@ class VehicleConnectionStatus {
   factory VehicleConnectionStatus.notConfigured() {
     return const VehicleConnectionStatus(
       phase: ConnectionPhase.notConfigured,
-      explanation:
-          'Vehicle integration has not yet been configured. No authorised MG API or telematics provider is connected.',
+      explanation: 'Vehicle integration has not yet been configured. No authorised MG API or telematics provider is connected.',
     );
   }
 

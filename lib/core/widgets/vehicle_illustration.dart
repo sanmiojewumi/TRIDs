@@ -129,8 +129,7 @@ class _TopVehiclePainter extends CustomPainter {
 
     canvas.drawRRect(
       body,
-      Paint()
-        ..color = dark ? const Color(0xFF2A6FDB) : const Color(0xFF3BA4FF),
+      Paint()..color = dark ? const Color(0xFF2A6FDB) : const Color(0xFF3BA4FF),
     );
 
     canvas.drawRRect(

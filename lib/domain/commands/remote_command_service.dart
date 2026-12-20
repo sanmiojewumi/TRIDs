@@ -120,8 +120,8 @@ class RemoteCommandService {
       );
     }
 
-    final VehicleConnectionStatus connection =
-        await _integration.getConnectionStatus();
+    final VehicleConnectionStatus connection = await _integration
+        .getConnectionStatus();
     if (!connection.isConnected) {
       return _reject(
         request,
@@ -162,8 +162,7 @@ class RemoteCommandService {
 
   bool _isRateLimited(DateTime now) {
     _recentAttempts.removeWhere(
-      (DateTime attempt) =>
-          now.difference(attempt) > const Duration(hours: 1),
+      (DateTime attempt) => now.difference(attempt) > const Duration(hours: 1),
     );
     if (_recentAttempts.length >= AppConstants.commandHourlyLimit) {
       return true;

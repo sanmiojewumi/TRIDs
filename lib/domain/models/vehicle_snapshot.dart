@@ -69,10 +69,7 @@ class VehicleSnapshot {
         id: 'power_state',
         label: 'Power state',
       ),
-      gear: const VehicleReading<String>.unavailable(
-        id: 'gear',
-        label: 'Gear',
-      ),
+      gear: const VehicleReading<String>.unavailable(id: 'gear', label: 'Gear'),
       speed: const VehicleReading<num>.unavailable(
         id: 'speed',
         label: 'Speed',
@@ -101,16 +98,17 @@ class VehicleSnapshot {
   final VehicleReading<num> speed;
   final VehicleReading<num> cabinTemperature;
 
-  List<VehicleReading<dynamic>> get dashboardReadings => <VehicleReading<dynamic>>[
-    batterySoc,
-    estimatedRange,
-    chargingStatus,
-    batteryTemperature,
-    motorTemperature,
-    healthStatus,
-    tyrePressures,
-    location,
-  ];
+  List<VehicleReading<dynamic>> get dashboardReadings =>
+      <VehicleReading<dynamic>>[
+        batterySoc,
+        estimatedRange,
+        chargingStatus,
+        batteryTemperature,
+        motorTemperature,
+        healthStatus,
+        tyrePressures,
+        location,
+      ];
 
   /// Remote power-off is allowed only when the vehicle reports Park and zero speed.
   bool get isConfirmedStationaryInPark {

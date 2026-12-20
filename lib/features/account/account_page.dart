@@ -16,9 +16,9 @@ class AccountPage extends ConsumerWidget {
     final AuthSession session = ref.watch(authSessionProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Account')),
+      appBar: AppBar(title: const Text('Profile')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
           const SectionHeader(title: 'Session'),
           AppCard(

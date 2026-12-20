@@ -8,7 +8,7 @@ IM6 SmartDrive is an Android and iOS application. Phone layouts use portrait ori
 
 - Flutter project structure with feature-based layout
 - IM6 SmartDrive branding, light theme, dark theme and system default
-- Premium automotive dashboard layout with vehicle artwork, large unavailable metrics and a control grid
+- Luxury IM6 SmartDrive dashboard with compact header, vehicle image placeholder, battery and range panels, disabled remote controls and power-management placeholders
 - Five primary sections: Home, Health, Drive, Service, AI Assistant
 - Settings, vehicle profile, notifications, account and connection screens
 - Home dashboard with unavailable-data states

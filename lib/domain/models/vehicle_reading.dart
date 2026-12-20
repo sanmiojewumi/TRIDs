@@ -8,13 +8,7 @@ enum ReadingSource {
 }
 
 /// Quality of a vehicle value. Unavailable readings must never carry a number.
-enum ReadingValidity {
-  live,
-  cached,
-  manuallyEntered,
-  unavailable,
-  estimated,
-}
+enum ReadingValidity { live, cached, manuallyEntered, unavailable, estimated }
 
 /// A single vehicle measurement with provenance.
 ///
@@ -49,8 +43,7 @@ class VehicleReading<T> {
   final DateTime? timestamp;
   final ReadingValidity validity;
 
-  bool get hasValue =>
-      validity != ReadingValidity.unavailable && value != null;
+  bool get hasValue => validity != ReadingValidity.unavailable && value != null;
 
   String get displayValue {
     if (!hasValue) {
