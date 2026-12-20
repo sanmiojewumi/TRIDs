@@ -20,7 +20,7 @@ class VehicleProfilePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
-          const VehicleImagePlaceholder(height: 132),
+          const VehicleImagePlaceholder(height: 196),
           const SizedBox(height: 16),
           AppCard(
             child: Column(

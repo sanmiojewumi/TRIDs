@@ -4,6 +4,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/vehicle_image_placeholder.dart';
 
 /// Driving analytics using the shared luxury design language.
 class DrivePage extends StatelessWidget {
@@ -14,6 +15,8 @@ class DrivePage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
       children: const <Widget>[
+        VehicleImagePlaceholder(height: 168),
+        SizedBox(height: 16),
         SectionHeader(
           title: 'Driving analytics',
           subtitle: 'Journey history, mileage, energy and efficiency use genuine records only.',

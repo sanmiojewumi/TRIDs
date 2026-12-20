@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/vehicle_image_placeholder.dart';
 import '../../domain/models/vehicle_snapshot.dart';
 import '../../providers/app_providers.dart';
 
@@ -21,6 +22,8 @@ class HealthPage extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
       children: <Widget>[
+        const VehicleImagePlaceholder(height: 168),
+        const SizedBox(height: 16),
         const SectionHeader(
           title: 'Diagnostic centre',
           subtitle: 'Confirmed diagnostic information stays separate from any later AI interpretation.',

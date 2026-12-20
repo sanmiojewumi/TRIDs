@@ -36,10 +36,15 @@ class RemoteControlPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
-          const VehicleImagePlaceholder(height: 132),
+          const VehicleImagePlaceholder(height: 188),
           const SizedBox(height: 16),
           Text('Cabin climate', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
+          Text(
+            '—',
+            style: Theme.of(context).textTheme.displaySmall
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
           Text(
             'DATA UNAVAILABLE',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(

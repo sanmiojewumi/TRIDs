@@ -29,7 +29,10 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Lock'),
         300,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('home-dashboard-scroll')),
+          matching: find.byType(Scrollable),
+        ),
       );
       expect(find.text('Lock'), findsOneWidget);
       expect(find.text('Unlock'), findsOneWidget);
@@ -39,16 +42,24 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Electrical Wake-Up'),
         300,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('home-dashboard-scroll')),
+          matching: find.byType(Scrollable),
+        ),
       );
       expect(find.text('Electrical Wake-Up'), findsOneWidget);
       expect(find.text('Full Vehicle Activation'), findsOneWidget);
       expect(find.text('Power Off'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.textContaining('Vehicle integration has not yet been configured'),
+        find.text(
+          'Vehicle integration has not yet been configured. Live readings will appear only after a genuine authorised connection is established.',
+        ),
         300,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('home-dashboard-scroll')),
+          matching: find.byType(Scrollable),
+        ),
       );
       expect(
         find.textContaining('Vehicle integration has not yet been configured'),
@@ -90,8 +101,13 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Open remote control centre'),
       400,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('home-dashboard-scroll')),
+        matching: find.byType(Scrollable),
+      ),
     );
+    await tester.ensureVisible(find.text('Open remote control centre'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open remote control centre'));
     await tester.pumpAndSettle();
 
