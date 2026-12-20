@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Material 3 themes for light and dark appearance.
+/// Material 3 themes modelled on premium automotive dashboards.
 class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
     final ColorScheme scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.electricBlue,
+      seedColor: AppColors.electricBlueDark,
       brightness: Brightness.light,
       primary: AppColors.electricBlueDark,
       surface: AppColors.lightSurface,
@@ -16,21 +16,33 @@ class AppTheme {
 
     return _base(scheme).copyWith(
       scaffoldBackgroundColor: AppColors.lightGrey,
-      cardTheme: _cardTheme(AppColors.lightSurface, const Color(0x1A1A1D23)),
+      cardTheme: _cardTheme(AppColors.lightSurface),
+      navigationBarTheme: _navTheme(
+        background: AppColors.lightSurface,
+        indicator: AppColors.electricBlueDark.withValues(alpha: 0.12),
+      ),
     );
   }
 
   static ThemeData dark() {
-    final ColorScheme scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.electricBlue,
-      brightness: Brightness.dark,
+    const ColorScheme scheme = ColorScheme.dark(
       primary: AppColors.electricBlue,
+      onPrimary: Colors.white,
+      secondary: AppColors.cyan,
       surface: AppColors.graphite,
+      onSurface: Color(0xFFF4F7FB),
+      onSurfaceVariant: AppColors.muted,
+      surfaceContainerHighest: AppColors.graphiteElevated,
+      error: AppColors.danger,
     );
 
     return _base(scheme).copyWith(
       scaffoldBackgroundColor: AppColors.nearBlack,
-      cardTheme: _cardTheme(AppColors.graphiteElevated, const Color(0x33000000)),
+      cardTheme: _cardTheme(AppColors.graphiteElevated),
+      navigationBarTheme: _navTheme(
+        background: const Color(0xFF0C1016),
+        indicator: AppColors.electricBlue.withValues(alpha: 0.18),
+      ),
     );
   }
 
@@ -40,28 +52,23 @@ class AppTheme {
       colorScheme: scheme,
       visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
-        centerTitle: false,
+        centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: scheme.surface.withValues(alpha: 0.92),
+        backgroundColor: Colors.transparent,
         foregroundColor: scheme.onSurface,
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: scheme.primary.withValues(alpha: 0.16),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final bool selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            letterSpacing: 0.4,
-          );
-        }),
+        titleTextStyle: TextStyle(
+          color: scheme.onSurface,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
@@ -69,24 +76,39 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-      ),
+      dividerColor: scheme.onSurface.withValues(alpha: 0.08),
     );
   }
 
-  static CardThemeData _cardTheme(Color color, Color shadow) {
+  static NavigationBarThemeData _navTheme({
+    required Color background,
+    required Color indicator,
+  }) {
+    return NavigationBarThemeData(
+      backgroundColor: background,
+      indicatorColor: indicator,
+      height: 68,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final bool selected = states.contains(WidgetState.selected);
+        return TextStyle(
+          fontSize: 11,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          letterSpacing: 0.3,
+        );
+      }),
+    );
+  }
+
+  static CardThemeData _cardTheme(Color color) {
     return CardThemeData(
       color: color,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shadowColor: shadow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
     );
   }
 }

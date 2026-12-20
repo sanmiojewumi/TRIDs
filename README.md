@@ -37,6 +37,20 @@ Use a connected Android device, Android emulator, iPhone, or iOS Simulator.
 
 iOS builds require macOS and Xcode.
 
+## Android installation file
+
+A sideloadable Android APK can be built with:
+
+```bash
+flutter build apk --release
+```
+
+The file is written to `build/app/outputs/flutter-apk/app-release.apk`.
+
+This Phase 1 package is signed with the local debug key so it can be installed for personal testing. It is not a Play Store release.
+
+iOS installation requires a Mac, Xcode and an Apple signing identity. An IPA cannot be produced on Linux.
+
 ## Test
 
 ```bash

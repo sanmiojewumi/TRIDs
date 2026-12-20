@@ -59,12 +59,17 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Open remote control centre'),
       400,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('Open remote control centre'));
     await tester.pumpAndSettle();
 
     final Finder wakeButton = find.byKey(const Key('command-electrical_wake'));
-    await tester.scrollUntilVisible(wakeButton, 240);
+    await tester.scrollUntilVisible(
+      wakeButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(wakeButton);
     await tester.pumpAndSettle();
     await tester.tap(wakeButton);

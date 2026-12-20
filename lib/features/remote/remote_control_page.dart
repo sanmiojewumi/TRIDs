@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/control_tile.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_chip.dart';
+import '../../core/widgets/vehicle_illustration.dart';
 import '../../domain/models/audit_entry.dart';
 import '../../domain/models/capability.dart';
 import '../../domain/models/remote_command.dart';
@@ -32,8 +34,60 @@ class RemoteControlPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Remote control')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: <Widget>[
+          const VehicleIllustration(
+            view: VehicleIllustrationView.top,
+            height: 200,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Cabin climate',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'DATA UNAVAILABLE',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 108,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: ControlTile(
+                    icon: Icons.ac_unit,
+                    label: 'A/C',
+                    onTap: () => _showClimateUnavailable(context),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ControlTile(
+                    icon: Icons.whatshot_outlined,
+                    label: 'Heating',
+                    onTap: () => _showClimateUnavailable(context),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ControlTile(
+                    icon: Icons.air,
+                    label: 'Cooling',
+                    onTap: () => _showClimateUnavailable(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
           const SectionHeader(
             title: 'Authorised commands',
             subtitle:
@@ -90,6 +144,26 @@ class RemoteControlPage extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+
+  void _showClimateUnavailable(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Climate unavailable'),
+          content: const Text(
+            'DATA UNAVAILABLE. Cabin climate cannot be read or changed until vehicle integration is configured.',
+          ),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
