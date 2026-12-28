@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { findIssues, gapMinutes } from "../clash";
 import { Charges } from "../components/Charges";
+import { ScreenshotReader } from "../components/ScreenshotReader";
+import type { ScreenshotFields } from "../screenshotParse";
 import { JOB_TYPES, PARTS, STATUSES, blankJob, isCallout, todayISO, type Job } from "../model";
 import { useStore } from "../store";
 
@@ -60,6 +62,22 @@ export function JobForm() {
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
+  function applyScreenshot(fields: ScreenshotFields) {
+    const client = clients.find((item) => item.name === fields.clientName);
+    setDraft((current) => ({
+      ...current,
+      clientId: client?.id ?? current.clientId,
+      claimRef: fields.claimRef || current.claimRef,
+      policyholder: fields.policyholder || current.policyholder,
+      address: fields.address || current.address,
+      postcode: fields.postcode || current.postcode,
+      phone: fields.phone || current.phone,
+      date: fields.date || current.date,
+      start: fields.start || current.start,
+      finish: fields.finish || current.finish,
+    }));
+  }
+
   function save() {
     if (!draft.clientId) {
       setError("Choose the client this job belongs to.");
@@ -101,6 +119,7 @@ export function JobForm() {
       }}
     >
       {draft.linkedFromId ? <p className="banner quiet">Revisit for {clientName(draft.clientId) || "the original callout"}.</p> : null}
+      <ScreenshotReader clientNames={clients.map((client) => client.name)} onRead={applyScreenshot} />
       {isCallout(draft) ? (
         <p className="hint">A callout is the first visit. Fix it that day, or diagnose it and arrange a revisit from the job.</p>
       ) : null}

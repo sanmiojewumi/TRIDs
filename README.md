@@ -34,6 +34,7 @@ The TRIDS logo is the icon.
 
 - **Today** is the day’s visits, anything overdue, and jobs waiting on parts.
 - **Diary** is one day at a time, with a bar for the hours. Overlapping times turn red. A gap under 30 minutes is marked as a tight run. A blank finish counts as an hour and a half.
+- **Read a screenshot** on a new callout. Screenshot the job in the contractor app, choose that picture, then check the fields it filled in. It can misread a letter or a number.
 - **New callout** is the first visit. Pick the client, with the policyholder and claim ref together, and the address and postcode together. Preferred Home Emergency, Corgi Home Plan, Your Repair, Symple and Emergency Hero are already on the list.
 - After the visit, open the callout and choose **Fixed on this visit** or **Diagnose and arrange a revisit**.
 - Add further amounts on the job, each with what it was for. The total includes the first amount and those extras.

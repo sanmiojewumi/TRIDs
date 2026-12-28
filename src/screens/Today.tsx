@@ -19,6 +19,9 @@ export function TodayScreen() {
   return (
     <div className="stack">
       <p className="lede">{longDate(today)}</p>
+      <Link className="btn btn-ghost" to="/job/new">
+        Read a screenshot
+      </Link>
       {clashes.length > 0 ? (
         <p className="banner" role="alert">
           Visits overlap today. Move one before you confirm it on a portal.
