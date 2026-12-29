@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { findIssues, gapMinutes } from "../clash";
 import { Charges } from "../components/Charges";
+import { HoursFields } from "../components/HoursFields";
 import { PartsEditor } from "../components/PartsEditor";
 import { ScreenshotReader } from "../components/ScreenshotReader";
 import type { ScreenshotFields } from "../screenshotParse";
@@ -268,6 +269,7 @@ export function JobForm() {
           <textarea rows={3} value={draft.diagnosis} onChange={(event) => set("diagnosis", event.target.value)} />
         </Field>
         <PartsEditor job={draft} onChange={setDraft} />
+        <HoursFields job={draft} onChange={setDraft} />
         <Field label="Amount (£)">
           <input
             inputMode="decimal"

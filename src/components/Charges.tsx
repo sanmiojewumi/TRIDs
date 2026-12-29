@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatGBP, formatGBPValue, hasMoney, jobTotal, uid, type Job } from "../model";
+import { formatGBP, formatGBPValue, hasMoney, jobTotal, labourTotal, uid, type Job } from "../model";
 
 export function Charges({ job, onChange, showFirst = true }: { job: Job; onChange: (job: Job) => void; showFirst?: boolean }) {
   const [description, setDescription] = useState("");
@@ -31,6 +31,14 @@ export function Charges({ job, onChange, showFirst = true }: { job: Job; onChang
         <p className="charge-line">
           <span>Callout amount</span>
           <strong>{formatGBP(job.amount)}</strong>
+        </p>
+      ) : null}
+      {labourTotal(job) > 0 ? (
+        <p className="charge-line">
+          <span>
+            {job.approvedHours} {job.approvedHours === "1" ? "hr" : "hrs"} at {formatGBP(job.hourlyRate)}
+          </span>
+          <strong>{formatGBPValue(labourTotal(job))}</strong>
         </p>
       ) : null}
       {job.charges.map((charge) => (

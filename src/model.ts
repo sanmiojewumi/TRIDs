@@ -53,6 +53,8 @@ export type Job = {
   parts: PartLine[];
   partsStatus: PartsStatus;
   amount: string;
+  approvedHours: string;
+  hourlyRate: string;
   charges: Charge[];
   outcome: CalloutOutcome;
   revisit: boolean;
@@ -175,17 +177,31 @@ export function formatGBPValue(value: number): string {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(value);
 }
 
-export function jobTotal(job: Pick<Job, "amount" | "charges">): number {
+export const APPROVED_HOURS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] as const;
+
+export function labourTotal(job: Pick<Job, "approvedHours" | "hourlyRate">): number {
+  const hours = Number(job.approvedHours);
+  const rate = Number(job.hourlyRate);
+  if (!job.approvedHours?.trim() || !job.hourlyRate?.trim() || Number.isNaN(hours) || Number.isNaN(rate)) return 0;
+  return hours * rate;
+}
+
+export function jobTotal(job: Pick<Job, "amount" | "charges" | "approvedHours" | "hourlyRate">): number {
   const first = Number(job.amount);
   const extra = (job.charges ?? []).reduce((sum, charge) => {
     const value = Number(charge.amount);
     return sum + (Number.isNaN(value) ? 0 : value);
   }, 0);
-  return (Number.isNaN(first) ? 0 : first) + extra;
+  return (Number.isNaN(first) ? 0 : first) + extra + labourTotal(job);
 }
 
-export function hasMoney(job: Pick<Job, "amount" | "charges">): boolean {
-  return job.amount.trim() !== "" || (job.charges ?? []).some((charge) => charge.amount.trim() || charge.description.trim());
+export function hasMoney(job: Pick<Job, "amount" | "charges" | "approvedHours" | "hourlyRate">): boolean {
+  return (
+    job.amount.trim() !== "" ||
+    labourTotal(job) > 0 ||
+    Boolean(job.approvedHours?.trim()) ||
+    (job.charges ?? []).some((charge) => charge.amount.trim() || charge.description.trim())
+  );
 }
 
 export function isCallout(job: Pick<Job, "jobType" | "linkedFromId" | "visitKind">): boolean {
@@ -219,6 +235,8 @@ export function blankJob(partial: Partial<Job> = {}): Job {
     parts: [],
     partsStatus: "Not needed",
     amount: "",
+    approvedHours: "",
+    hourlyRate: "",
     charges: [],
     outcome: "",
     revisit: false,

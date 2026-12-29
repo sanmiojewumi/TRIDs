@@ -229,6 +229,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); bord
 .price-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .voice-log { min-height: 120px; }
 .voice-log p { font-size: 1.05rem; }
+.chat { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
+.chat-manager, .chat-you { margin: 0; padding: 10px 12px; border-radius: 14px; }
+.chat-manager { background: rgba(37, 99, 235, 0.18); }
+.chat-you { background: rgba(245, 158, 11, 0.16); }
+.chat-manager span, .chat-you span { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; margin-bottom: 2px; }
+.idea-list { display: flex; flex-direction: column; gap: 6px; }
+.idea { display: flex; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid var(--border); background: var(--navy); color: var(--text); border-radius: 12px; padding: 10px 12px; }
+.idea span { color: var(--muted); font-size: 0.8rem; }
 .pill.on { outline: 2px solid var(--gold-2); }
 
 .status-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }

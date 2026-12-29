@@ -177,12 +177,52 @@ export function parseSpokenTime(spoken: string): string {
   if (/\bmorning\b/.test(heard)) return "09:00";
   if (/\bafternoon\b/.test(heard)) return "13:00";
   if (/\bevening\b/.test(heard)) return "17:00";
-  const bare = heard.match(/\bat\s+(\d{1,2})\b/);
-  if (bare) {
-    const hour = Number(bare[1]);
-    return clock(hour < 7 ? hour + 12 : hour, 0);
+  const street = /\bat\s+(\d{1,2})\s+[a-z]+(?:\s+[a-z]+)?\s+(?:street|road|avenue|close|lane|drive|way|court|gardens|place|terrace|crescent)\b/;
+  const bare = [...heard.matchAll(/\bat\s+(\d{1,2})\b/g)].filter((match) => {
+    const slice = heard.slice(match.index ?? 0);
+    return !street.test(slice);
+  });
+  for (const match of bare.reverse()) {
+    const hour = Number(match[1]);
+    if (hour >= 1 && hour <= 12) return clock(hour < 7 ? hour + 12 : hour, 0);
+    if (hour >= 13 && hour <= 19) return clock(hour, 0);
   }
   return "";
+}
+
+const HOUR_WORDS: Record<string, string> = {
+  one: "1",
+  two: "2",
+  three: "3",
+  four: "4",
+  five: "5",
+  six: "6",
+  seven: "7",
+  eight: "8",
+  nine: "9",
+  ten: "10",
+};
+
+export function parseApprovedHours(spoken: string): string {
+  const heard = words(spoken);
+  const named = heard.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s*(?:hours?|hrs?)\b/);
+  if (!named) return "";
+  const value = HOUR_WORDS[named[1]] ?? named[1];
+  const hours = Number(value);
+  if (!Number.isInteger(hours) || hours < 1 || hours > 10) return "";
+  return String(hours);
+}
+
+export function parseHourlyRate(spoken: string): string {
+  const heard = words(spoken);
+  const match = heard.match(/\b(\d+(?:\.\d{1,2})?)\s*(?:pounds?|quid)?\s*(?:an hour|per hour|p hr|phr|p\/hr)\b/)
+    ?? spoken.match(/£\s*(\d+(?:\.\d{1,2})?)\s*(?:an hour|per hour|p\/hr|\/hr)/i);
+  if (!match) return "";
+  return Number(match[1]).toFixed(2);
+}
+
+export function wantsSave(spoken: string): boolean {
+  return /\b(save it|save the job|that's everything|that is everything|book it in|put it in)\b/.test(words(spoken));
 }
 
 export function parseWho(spoken: string): { policyholder: string; claimRef: string } {

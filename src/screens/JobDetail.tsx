@@ -1,7 +1,8 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { findIssues } from "../clash";
 import { Charges } from "../components/Charges";
-import { STATUSES, clientColour, formatGBP, isCallout, isFinished, longDate, partsLabel, type Job, type Status } from "../model";
+import { STATUSES, clientColour, formatGBP, formatGBPValue, isCallout, isFinished, labourTotal, longDate, partsLabel, type Job, type Status } from "../model";
+import { HoursFields } from "../components/HoursFields";
 import { useStore } from "../store";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -152,9 +153,17 @@ export function JobDetail() {
               .join(" · ")}
           />
         ))}
+        <Row label="Hours approved" value={job.approvedHours ? `${job.approvedHours} ${job.approvedHours === "1" ? "hr" : "hrs"}` : ""} />
+        <Row label="Amount p/hr" value={job.hourlyRate ? formatGBP(job.hourlyRate) : ""} />
+        <Row label="Approved labour" value={labourTotal(job) ? formatGBPValue(labourTotal(job)) : ""} />
         <Row label="Further visit" value={job.revisit ? job.revisitDate || "Required" : ""} />
         <Row label="Portal" value={job.portalBooked ? "Booked on their portal" : "Not on their portal yet"} />
         <Row label="Notes" value={job.notes} />
+      </section>
+
+      <section className="card">
+        <h2>Hours approved</h2>
+        <HoursFields job={job} onChange={saveJob} />
       </section>
 
       <section className="card">
