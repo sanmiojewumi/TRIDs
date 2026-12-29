@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Trids Manager</string>
+    <string name="title_activity_main">Trids Manager</string>
+    <string name="package_name">com.tridsgas.manager</string>
+    <string name="custom_url_scheme">com.tridsgas.manager</string>
+</resources>
