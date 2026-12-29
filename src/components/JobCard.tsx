@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { clientColour, clock, formatGBPValue, hasMoney, jobTotal, type Job } from "../model";
+import { clientColour, clock, formatGBPValue, hasMoney, jobTotal, partsLabel, type Job } from "../model";
 
 export function JobCard({
   job,
@@ -36,15 +36,11 @@ export function JobCard({
       </h3>
       <p className="muted ellipsis">{[job.address, job.postcode.toUpperCase()].filter(Boolean).join(", ") || "No address yet"}</p>
       {job.diagnosis ? <p className="ellipsis">{job.diagnosis}</p> : null}
-      {job.partsNeeded ? (
-        <p className="ellipsis muted">
-          Part: {job.partsNeeded} · {job.partsStatus}
-        </p>
-      ) : null}
+      {partsLabel(job) ? <p className="ellipsis muted">Part: {partsLabel(job)}</p> : null}
       <div className="job-foot">
         <span>{money || "No amount"}</span>
         <span className="muted">
-          {job.revisitDate ? `Revisit ${job.revisitDate.split("-").reverse().join("/")}` : job.jobType}
+          {job.revisitDate ? `Revisit ${job.revisitDate.split("-").reverse().join("/")}` : job.visitKind || job.jobType}
           {job.status === "Booked" && !job.portalBooked ? " · Not on their portal" : ""}
         </span>
       </div>

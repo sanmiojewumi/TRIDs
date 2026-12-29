@@ -1,22 +1,24 @@
-export const STATUSES = [
-  "Booked",
-  "On site",
-  "Diagnosed",
-  "Awaiting parts",
-  "Revisit booked",
-  "Complete",
-  "Invoiced",
-  "Paid",
-] as const;
+export const STATUSES = ["Booked", "Part ordered / awaiting part", "Part arrived", "Completed"] as const;
 
 export const PARTS = ["Not needed", "On van", "To order", "Ordered", "Arrived"] as const;
 
 export const JOB_TYPES = ["Callout", "Revisit", "Service", "Recall", "Parts fit", "Other"] as const;
 
+export const VISITS = ["First visit / callout", "Second visit", "Third visit", "Other"] as const;
+
 export type Status = (typeof STATUSES)[number];
 export type PartsStatus = (typeof PARTS)[number];
 export type JobType = (typeof JOB_TYPES)[number];
+export type VisitKind = (typeof VISITS)[number];
 export type CalloutOutcome = "" | "fixed" | "revisit";
+
+export type PartLine = {
+  id: string;
+  name: string;
+  marketPrice: string;
+  approvedPrice: string;
+  purchasePrice: string;
+};
 
 export type Charge = {
   id: string;
@@ -43,9 +45,12 @@ export type Job = {
   postcode: string;
   phone: string;
   jobType: string;
+  visitKind: VisitKind;
+  visitNote: string;
   status: Status;
   diagnosis: string;
   partsNeeded: string;
+  parts: PartLine[];
   partsStatus: PartsStatus;
   amount: string;
   charges: Charge[];
@@ -76,12 +81,35 @@ export function isStatus(value: unknown): value is Status {
   return typeof value === "string" && (STATUSES as readonly string[]).includes(value);
 }
 
+export function isVisitKind(value: unknown): value is VisitKind {
+  return typeof value === "string" && (VISITS as readonly string[]).includes(value);
+}
+
+export function migrateStatus(value: unknown): Status {
+  if (isStatus(value)) return value;
+  if (value === "Awaiting parts" || value === "Part ordered" || value === "Awaiting part") return "Part ordered / awaiting part";
+  if (value === "Complete" || value === "Invoiced" || value === "Paid") return "Completed";
+  if (value === "On site" || value === "Diagnosed" || value === "Revisit booked") return "Booked";
+  return "Booked";
+}
+
+export function visitFromJobType(jobType: string, linkedFromId: string | null): VisitKind {
+  if (linkedFromId || jobType === "Revisit") return "Second visit";
+  if (jobType === "Callout" || jobType === "Breakdown") return "First visit / callout";
+  return "Other";
+}
+
+export function partsLabel(job: Pick<Job, "parts" | "partsNeeded">): string {
+  const named = (job.parts ?? []).map((part) => part.name.trim()).filter(Boolean);
+  return named.length > 0 ? named.join(", ") : job.partsNeeded;
+}
+
 export function isPartsStatus(value: unknown): value is PartsStatus {
   return typeof value === "string" && (PARTS as readonly string[]).includes(value);
 }
 
 export function isFinished(status: string): boolean {
-  return status === "Invoiced" || status === "Paid";
+  return status === "Completed" || status === "Complete" || status === "Invoiced" || status === "Paid";
 }
 
 export function formatISO(date: Date): string {
@@ -160,7 +188,8 @@ export function hasMoney(job: Pick<Job, "amount" | "charges">): boolean {
   return job.amount.trim() !== "" || (job.charges ?? []).some((charge) => charge.amount.trim() || charge.description.trim());
 }
 
-export function isCallout(job: Pick<Job, "jobType" | "linkedFromId">): boolean {
+export function isCallout(job: Pick<Job, "jobType" | "linkedFromId" | "visitKind">): boolean {
+  if (job.visitKind) return job.visitKind === "First visit / callout";
   return !job.linkedFromId && job.jobType !== "Revisit";
 }
 
@@ -182,9 +211,12 @@ export function blankJob(partial: Partial<Job> = {}): Job {
     postcode: "",
     phone: "",
     jobType: "Callout",
+    visitKind: "First visit / callout",
+    visitNote: "",
     status: "Booked",
     diagnosis: "",
     partsNeeded: "",
+    parts: [],
     partsStatus: "Not needed",
     amount: "",
     charges: [],
@@ -201,8 +233,8 @@ export function blankJob(partial: Partial<Job> = {}): Job {
 }
 
 export function needsChase(job: Job, today: string): boolean {
-  if (isFinished(job.status) || job.status === "Complete") return false;
-  if (job.status === "Awaiting parts") return true;
+  if (isFinished(job.status)) return false;
+  if (job.status === "Part ordered / awaiting part") return true;
   if (job.revisit && !job.revisitDate) return true;
   if (job.date && job.date < today) return true;
   return false;
@@ -214,4 +246,6 @@ export const SEED_CLIENTS: Client[] = [
   { id: "client-your-repair", name: "Your Repair", payNote: "Book on their portal", active: true },
   { id: "client-symple", name: "Symple", payNote: "Book on their portal", active: true },
   { id: "client-emergency-hero", name: "Emergency Hero", payNote: "Book on their portal", active: true },
+  { id: "client-hometree", name: "HomeTree", payNote: "Book on their portal", active: true },
+  { id: "client-openfix", name: "OpenFix", payNote: "Book on their portal", active: true },
 ];

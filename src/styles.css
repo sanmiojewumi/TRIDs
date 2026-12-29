@@ -222,10 +222,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); bord
   font-weight: 750;
   white-space: nowrap;
 }
-.pill[data-status="On site"], .pill[data-status="Revisit booked"] { background: rgba(245, 158, 11, 0.16); color: var(--gold-2); }
-.pill[data-status="Diagnosed"] { background: rgba(37, 99, 235, 0.2); color: #93c5fd; }
-.pill[data-status="Awaiting parts"] { background: rgba(239, 68, 68, 0.16); color: #fecaca; }
-.pill[data-status="Complete"], .pill[data-status="Paid"] { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+.pill[data-status="Booked"] { background: rgba(245, 158, 11, 0.16); color: var(--gold-2); }
+.pill[data-status="Completed"], .pill[data-status="Part arrived"] { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+.pill[data-status="Part ordered / awaiting part"] { background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+.part-line { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.price-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.voice-log { min-height: 120px; }
+.voice-log p { font-size: 1.05rem; }
 .pill.on { outline: 2px solid var(--gold-2); }
 
 .status-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }

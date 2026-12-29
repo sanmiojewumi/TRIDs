@@ -8,9 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "build:android": "CAPACITOR=1 tsc --noEmit && CAPACITOR=1 vite build && cap sync android",
     "preview": "vite preview --host",
-    "test": "node --experimental-strip-types --test src/clash.test.ts src/screenshotParse.test.ts"
+    "test": "node --experimental-strip-types --test src/clash.test.ts src/screenshotParse.test.ts src/voiceParse.test.ts"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^7.0.1",
     "@capacitor/android": "^7.6.11",
     "@capacitor/core": "^7.6.11",
     "react": "^19.1.0",

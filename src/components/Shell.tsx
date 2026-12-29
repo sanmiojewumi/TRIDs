@@ -8,6 +8,7 @@ import { DiaryScreen } from "../screens/Diary";
 import { JobDetail } from "../screens/JobDetail";
 import { JobForm } from "../screens/JobForm";
 import { TodayScreen } from "../screens/Today";
+import { VoiceJob } from "../screens/VoiceJob";
 
 const INSTALL_KEY = "trids-manager-install-hidden";
 
@@ -18,6 +19,7 @@ function screenTitle(path: string, search: string): string {
   if (path.endsWith("/edit")) return "Edit job";
   if (path.startsWith("/job/new")) return search.includes("from=") ? "Revisit" : "New callout";
   if (path.startsWith("/job/")) return "Job";
+  if (path.startsWith("/voice")) return "Talk to fill a job";
   return "Trids Manager";
 }
 
@@ -125,6 +127,7 @@ export function Shell() {
           <Route path="/" element={<TodayScreen />} />
           <Route path="/diary" element={<DiaryScreen />} />
           <Route path="/clients" element={<ClientsScreen />} />
+          <Route path="/voice" element={<VoiceJob />} />
           <Route path="/job/new" element={<JobForm key={`new-${location.search}`} />} />
           <Route path="/job/:id" element={<JobDetail />} />
           <Route path="/job/:id/edit" element={<JobForm key={location.pathname} />} />

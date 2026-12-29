@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { findIssues, gapMinutes } from "../clash";
 import { Charges } from "../components/Charges";
+import { PartsEditor } from "../components/PartsEditor";
 import { ScreenshotReader } from "../components/ScreenshotReader";
 import type { ScreenshotFields } from "../screenshotParse";
-import { JOB_TYPES, PARTS, STATUSES, blankJob, isCallout, todayISO, type Job } from "../model";
+import { STATUSES, VISITS, blankJob, isCallout, todayISO, type Job } from "../model";
 import { useStore } from "../store";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -36,9 +37,11 @@ export function JobForm() {
         postcode: from.postcode,
         phone: from.phone,
         jobType: "Revisit",
+        visitKind: from.visitKind === "Second visit" ? "Third visit" : "Second visit",
         status: "Booked",
         diagnosis: from.diagnosis,
         partsNeeded: from.partsNeeded,
+        parts: from.parts,
         partsStatus: from.partsStatus === "Not needed" ? "To order" : from.partsStatus,
         notes: from.notes,
         linkedFromId: from.id,
@@ -119,6 +122,9 @@ export function JobForm() {
       }}
     >
       {draft.linkedFromId ? <p className="banner quiet">Revisit for {clientName(draft.clientId) || "the original callout"}.</p> : null}
+      <Link className="btn btn-gold" to="/voice">
+        Talk to fill this job
+      </Link>
       <ScreenshotReader clientNames={clients.map((client) => client.name)} onRead={applyScreenshot} />
       {isCallout(draft) ? (
         <p className="hint">A callout is the first visit. Fix it that day, or diagnose it and arrange a revisit from the job.</p>
@@ -171,7 +177,7 @@ export function JobForm() {
 
       <section className="card">
         <h2>Whose job</h2>
-        <Field label="Client">
+        <Field label="Contractor">
           <select value={draft.clientId} onChange={(event) => set("clientId", event.target.value)} required>
             <option value="">Select a client</option>
             {choices.map((client) => (
@@ -223,12 +229,25 @@ export function JobForm() {
             <input value={draft.postcode} onChange={(event) => set("postcode", event.target.value)} autoCapitalize="characters" />
           </Field>
         </div>
-        <Field label="Job type">
-          <select value={draft.jobType} onChange={(event) => set("jobType", event.target.value)}>
-            {JOB_TYPES.map((type) => (
-              <option key={type}>{type}</option>
+        <Field label="Visit">
+          <select
+            value={draft.visitKind}
+            onChange={(event) => {
+              const visitKind = event.target.value as Job["visitKind"];
+              setDraft((current) => ({
+                ...current,
+                visitKind,
+                jobType: visitKind === "First visit / callout" ? "Callout" : visitKind === "Other" ? "Other" : "Revisit",
+              }));
+            }}
+          >
+            {VISITS.map((visit) => (
+              <option key={visit}>{visit}</option>
             ))}
           </select>
+        </Field>
+        <Field label="Write the visit">
+          <input value={draft.visitNote} onChange={(event) => set("visitNote", event.target.value)} placeholder="Anything else about this visit" />
         </Field>
         <Field label="Status">
           <select value={draft.status} onChange={(event) => set("status", event.target.value as Job["status"])}>
@@ -248,16 +267,7 @@ export function JobForm() {
         <Field label="Diagnosis">
           <textarea rows={3} value={draft.diagnosis} onChange={(event) => set("diagnosis", event.target.value)} />
         </Field>
-        <Field label="Part needed">
-          <input value={draft.partsNeeded} onChange={(event) => set("partsNeeded", event.target.value)} />
-        </Field>
-        <Field label="Parts">
-          <select value={draft.partsStatus} onChange={(event) => set("partsStatus", event.target.value as Job["partsStatus"])}>
-            {PARTS.map((status) => (
-              <option key={status}>{status}</option>
-            ))}
-          </select>
-        </Field>
+        <PartsEditor job={draft} onChange={setDraft} />
         <Field label="Amount (£)">
           <input
             inputMode="decimal"
@@ -277,7 +287,7 @@ export function JobForm() {
         <h2>Revisit</h2>
         <label className="check">
           <input type="checkbox" checked={draft.revisit} onChange={(event) => set("revisit", event.target.checked)} />
-          Needs a return visit
+          Further visit required
         </label>
         {draft.revisit ? (
           <Field label="Revisit date">

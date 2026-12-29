@@ -34,13 +34,15 @@ The TRIDS logo is the icon.
 
 - **Today** is the day’s visits, anything overdue, and jobs waiting on parts.
 - **Diary** is one day at a time, with a bar for the hours. Overlapping times turn red. A gap under 30 minutes is marked as a tight run. A blank finish counts as an hour and a half.
+- **Talk to fill a job** on Today. The app asks, listens, and repeats each answer. Say yes or no. It can fill the contractor, address and postcode, visit, parts and prices, status, and whether a further visit is required. Allow the microphone. This uses the phone’s speech recognition, so it needs a signal.
 - **Read a screenshot** on a new callout. Screenshot the job in the contractor app, choose that picture, then check the fields it filled in. It can misread a letter or a number.
-- **New callout** is the first visit. Pick the client, with the policyholder and claim ref together, and the address and postcode together. Preferred Home Emergency, Corgi Home Plan, Your Repair, Symple and Emergency Hero are already on the list.
+- **New callout** is the first visit. Pick the contractor, with the policyholder and claim ref together, and the address and postcode together. Preferred Home Emergency, Corgi Home Plan, Your Repair, Symple, Emergency Hero, HomeTree and OpenFix are already on the list.
 - After the visit, open the callout and choose **Fixed on this visit** or **Diagnose and arrange a revisit**.
 - Add further amounts on the job, each with what it was for. The total includes the first amount and those extras.
 - **Mark as completed** when the work is done.
 - Book the time here before you confirm it on their portal, then tick **Booked on their portal**.
-- Open a job and tap the status as the day moves: Booked, On site, Diagnosed, Awaiting parts, Revisit booked, Complete, Invoiced, Paid.
+- Open a job and tap the status as the day moves: Booked, Part ordered / awaiting part, Part arrived, Completed.
+- Each part can keep a market price, an approved price, and a purchase price.
 - **Book revisit** copies the claim into a new visit. Do that when you know the part date, not when you have only just ordered it.
 - **Clients** has **Export backup**. Keep that file. Import puts it back if you change phones.
 

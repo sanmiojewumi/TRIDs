@@ -13,12 +13,15 @@ export function TodayScreen() {
   const today = todayISO();
   const todays = jobs.filter((job) => job.date === today).sort(byTime);
   const chase = jobs.filter((job) => needsChase(job, today) && job.date !== today).sort(byTime);
-  const toInvoice = jobs.filter((job) => job.status === "Complete" && job.date !== today).sort(byTime);
+  const toInvoice = jobs.filter((job) => job.status === "Completed" && job.date !== today).sort(byTime);
   const clashes = todays.filter((job) => findIssues(job, todays).overlaps.length > 0);
 
   return (
     <div className="stack">
       <p className="lede">{longDate(today)}</p>
+      <Link className="btn btn-gold" to="/voice">
+        Talk to fill a job
+      </Link>
       <Link className="btn btn-ghost" to="/job/new">
         Read a screenshot
       </Link>
@@ -80,7 +83,7 @@ export function TodayScreen() {
       ) : null}
 
       <p className="hint">
-        {jobs.filter((job) => !isFinished(job.status)).length} open jobs on this phone. Finished means invoiced or paid.
+        {jobs.filter((job) => !isFinished(job.status)).length} open jobs on this phone. Finished means completed.
       </p>
     </div>
   );

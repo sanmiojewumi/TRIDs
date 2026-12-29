@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { findIssues } from "../clash";
 import { Charges } from "../components/Charges";
-import { STATUSES, clientColour, isCallout, isFinished, longDate, type Job, type Status } from "../model";
+import { STATUSES, clientColour, formatGBP, isCallout, isFinished, longDate, partsLabel, type Job, type Status } from "../model";
 import { useStore } from "../store";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -49,7 +49,7 @@ export function JobDetail() {
 
   const issues = findIssues(job, jobs);
   const mapQuery = encodeURIComponent(`${job.address} ${job.postcode}`.trim());
-  const completed = job.status === "Complete" || isFinished(job.status);
+  const completed = isFinished(job.status);
   const revisitVisit = jobs.find((item) => item.linkedFromId === job.id);
 
   function setStatus(status: Status) {
@@ -57,11 +57,11 @@ export function JobDetail() {
   }
 
   function markCompleted() {
-    const done: Job = { ...job!, status: "Complete" };
+    const done: Job = { ...job!, status: "Completed" };
     saveJob(done);
     if (job!.linkedFromId) {
       const original = jobs.find((item) => item.id === job!.linkedFromId);
-      if (original && !isFinished(original.status)) saveJob({ ...original, status: "Complete" });
+      if (original && !isFinished(original.status)) saveJob({ ...original, status: "Completed" });
     }
   }
 
@@ -79,7 +79,8 @@ export function JobDetail() {
         </p>
       </div>
       <p className="lede">
-        {job.jobType} · {job.date ? longDate(job.date) : "No date"} · {job.start || "No time"}
+        {job.visitKind || job.jobType}
+        {job.visitNote ? ` · ${job.visitNote}` : ""} · {job.date ? longDate(job.date) : "No date"} · {job.start || "No time"}
         {job.finish ? `–${job.finish}` : ""}
       </p>
       {issues.overlaps.length > 0 ? <p className="banner">This visit overlaps another job the same day.</p> : null}
@@ -93,7 +94,7 @@ export function JobDetail() {
             <button
               type="button"
               className={job.outcome === "fixed" ? "btn btn-gold" : "btn btn-ghost"}
-              onClick={() => saveJob({ ...job, outcome: "fixed", status: "Complete", revisit: false })}
+              onClick={() => saveJob({ ...job, outcome: "fixed", status: "Completed", revisit: false })}
             >
               Fixed on this visit
             </button>
@@ -105,7 +106,7 @@ export function JobDetail() {
                   ...job,
                   outcome: "revisit",
                   revisit: true,
-                  status: job.status === "Complete" ? "Diagnosed" : job.status === "Booked" || job.status === "On site" ? "Diagnosed" : job.status,
+                  status: job.status === "Completed" ? "Booked" : job.status,
                 })
               }
             >
@@ -136,9 +137,22 @@ export function JobDetail() {
         <Pair left={["Address", job.address]} right={["Postcode", job.postcode.toUpperCase()]} />
         <Row label="Phone" value={job.phone} />
         <Row label="Diagnosis" value={job.diagnosis} />
-        <Row label="Part needed" value={job.partsNeeded} />
-        <Row label="Parts" value={job.partsNeeded || job.partsStatus !== "Not needed" ? job.partsStatus : ""} />
-        <Row label="Revisit" value={job.revisit ? job.revisitDate || "Date not set" : ""} />
+        <Row label="Visit" value={job.visitNote} />
+        <Row label="Part needed" value={partsLabel(job)} />
+        {job.parts.map((part) => (
+          <Row
+            key={part.id}
+            label={part.name || "Part"}
+            value={[
+              part.marketPrice ? `Market ${formatGBP(part.marketPrice)}` : "",
+              part.approvedPrice ? `Approved ${formatGBP(part.approvedPrice)}` : "",
+              part.purchasePrice ? `Purchase ${formatGBP(part.purchasePrice)}` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          />
+        ))}
+        <Row label="Further visit" value={job.revisit ? job.revisitDate || "Required" : ""} />
         <Row label="Portal" value={job.portalBooked ? "Booked on their portal" : "Not on their portal yet"} />
         <Row label="Notes" value={job.notes} />
       </section>

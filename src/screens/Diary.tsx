@@ -27,6 +27,7 @@ export function DiaryScreen() {
       job.address,
       job.diagnosis,
       job.partsNeeded,
+      ...job.parts.map((part) => part.name),
       clientName(job.clientId),
       ...job.charges.map((charge) => charge.description),
     ]

@@ -2,14 +2,17 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import {
   SEED_CLIENTS,
   blankJob,
-  isFinished,
   isPartsStatus,
-  isStatus,
+  isVisitKind,
+  migrateStatus,
+  partsLabel,
   uid,
+  visitFromJobType,
   type CalloutOutcome,
   type Charge,
   type Client,
   type Job,
+  type PartLine,
 } from "./model";
 
 const KEY = "trids-manager-v1";
@@ -55,6 +58,19 @@ function normaliseOutcome(value: unknown): CalloutOutcome {
   return value === "fixed" || value === "revisit" ? value : "";
 }
 
+function normalisePart(value: unknown): PartLine | null {
+  if (!value || typeof value !== "object") return null;
+  const part = value as Partial<PartLine>;
+  if (typeof part.id !== "string") return null;
+  return {
+    id: part.id,
+    name: text(part.name),
+    marketPrice: text(part.marketPrice),
+    approvedPrice: text(part.approvedPrice),
+    purchasePrice: text(part.purchasePrice),
+  };
+}
+
 function normaliseJob(value: unknown): Job | null {
   if (!value || typeof value !== "object") return null;
   const job = value as Partial<Job>;
@@ -73,9 +89,16 @@ function normaliseJob(value: unknown): Job | null {
     postcode: text(job.postcode),
     phone: text(job.phone),
     jobType: text(job.jobType, "Callout"),
-    status: isStatus(job.status) ? job.status : "Booked",
+    visitKind: isVisitKind(job.visitKind) ? job.visitKind : visitFromJobType(text(job.jobType, "Callout"), typeof job.linkedFromId === "string" ? job.linkedFromId : null),
+    visitNote: text(job.visitNote),
+    status: migrateStatus(job.status),
     diagnosis: text(job.diagnosis),
     partsNeeded: text(job.partsNeeded),
+    parts: Array.isArray(job.parts)
+      ? job.parts.map(normalisePart).filter((part): part is PartLine => part != null)
+      : text(job.partsNeeded)
+        ? [{ id: uid(), name: text(job.partsNeeded), marketPrice: "", approvedPrice: "", purchasePrice: "" }]
+        : [],
     partsStatus: isPartsStatus(job.partsStatus) ? job.partsStatus : "Not needed",
     amount: text(job.amount),
     charges: Array.isArray(job.charges) ? job.charges.map(normaliseCharge).filter((charge): charge is Charge => charge != null) : [],
@@ -104,9 +127,16 @@ export function readData(raw: string | null): Data | null {
   }
 }
 
+function withSeedClients(clients: Client[]): Client[] {
+  const names = new Set(clients.map((client) => client.name.toLowerCase()));
+  return [...clients, ...SEED_CLIENTS.filter((client) => !names.has(client.name.toLowerCase()))];
+}
+
 function load(): Data {
   if (typeof localStorage === "undefined") return { clients: SEED_CLIENTS, jobs: [] };
-  return readData(localStorage.getItem(KEY)) ?? { clients: SEED_CLIENTS, jobs: [] };
+  const stored = readData(localStorage.getItem(KEY));
+  if (!stored) return { clients: SEED_CLIENTS, jobs: [] };
+  return { clients: withSeedClients(stored.clients), jobs: stored.jobs };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -137,7 +167,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       saveJob: (job) => {
         const updatedAt = new Date().toISOString();
-        const next = { ...job, updatedAt };
+        const next = { ...job, partsNeeded: partsLabel(job), updatedAt };
         setData((current) => {
           const exists = current.jobs.some((item) => item.id === next.id);
           let jobs = exists ? current.jobs.map((item) => (item.id === next.id ? next : item)) : [...current.jobs, next];
@@ -148,7 +178,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ...item,
                 revisit: true,
                 revisitDate: next.date,
-                status: isFinished(item.status) || item.status === "Complete" ? item.status : "Revisit booked",
+                status: item.status,
                 updatedAt,
               };
             });
