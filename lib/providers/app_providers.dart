@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/secure_charger_credential_store.dart';
 import '../domain/auth/auth_gateway.dart';
+import '../domain/charger/charger_credential_store.dart';
+import '../domain/charger/charger_models.dart';
+import '../domain/charger/ohme_charger_service.dart';
 import '../domain/commands/command_audit_log.dart';
 import '../domain/commands/remote_command_service.dart';
 import '../domain/models/audit_entry.dart';
@@ -66,6 +70,20 @@ final vehicleSnapshotProvider = FutureProvider<VehicleSnapshot>((Ref ref) {
 
 final capabilitiesProvider = FutureProvider<List<VehicleCapability>>((Ref ref) {
   return ref.watch(vehicleIntegrationProvider).getCapabilities();
+});
+
+final chargerCredentialStoreProvider = Provider<ChargerCredentialStore>((
+  Ref ref,
+) {
+  return SecureChargerCredentialStore();
+});
+
+final ohmeChargerServiceProvider = Provider<OhmeChargerService>((Ref ref) {
+  return OhmeChargerService(store: ref.watch(chargerCredentialStoreProvider));
+});
+
+final chargerSnapshotProvider = FutureProvider<ChargerSnapshot>((Ref ref) {
+  return ref.watch(ohmeChargerServiceProvider).currentSnapshot();
 });
 
 final auditEntriesProvider =

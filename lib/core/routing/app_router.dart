@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/account_page.dart';
 import '../../features/assistant/assistant_page.dart';
+import '../../features/charging/charging_page.dart';
 import '../../features/connection/connection_page.dart';
 import '../../features/drive/drive_page.dart';
 import '../../features/health/health_page.dart';
@@ -14,6 +15,7 @@ import '../../features/service/service_page.dart';
 import '../../features/settings/settings_page.dart';
 import '../../features/shell/app_shell.dart';
 import '../../features/vehicle/vehicle_profile_page.dart';
+import '../../features/views/vehicle_views_page.dart';
 import 'app_routes.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -115,6 +117,18 @@ final appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.connection,
         builder: (BuildContext context, GoRouterState state) =>
             const ConnectionPage(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.charging,
+        builder: (BuildContext context, GoRouterState state) =>
+            const ChargingPage(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.views,
+        builder: (BuildContext context, GoRouterState state) =>
+            const VehicleViewsPage(),
       ),
     ],
   );
