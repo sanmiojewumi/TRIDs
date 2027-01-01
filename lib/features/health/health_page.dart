@@ -25,6 +25,21 @@ class HealthPage extends ConsumerWidget {
         const VehicleImagePlaceholder(height: 168),
         const SizedBox(height: 16),
         const SectionHeader(
+          title: 'Vehicle status',
+          subtitle: 'Lock, doors, windows and tyre readings appear only after a genuine connection.',
+        ),
+        const AppCard(
+          child: Column(
+            children: <Widget>[
+              _HealthRow(label: 'Lock'),
+              _HealthRow(label: 'Doors'),
+              _HealthRow(label: 'Windows'),
+              _HealthRow(label: 'Tyre pressures'),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const SectionHeader(
           title: 'Diagnostic centre',
           subtitle: 'Confirmed diagnostic information stays separate from any later AI interpretation.',
         ),
