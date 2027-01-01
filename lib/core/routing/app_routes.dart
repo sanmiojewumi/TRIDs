@@ -13,4 +13,6 @@ class AppRoutes {
   static const String account = '/account';
   static const String remote = '/remote';
   static const String connection = '/connection';
+  static const String charging = '/charging';
+  static const String views = '/views';
 }

@@ -15,6 +15,7 @@ import '../../core/widgets/power_management_panel.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/vehicle_image_placeholder.dart';
 import '../../core/widgets/vehicle_status_panel.dart';
+import '../../domain/charger/charger_models.dart';
 import '../../domain/models/connection_status.dart';
 import '../../domain/models/vehicle_identity.dart';
 import '../../domain/models/vehicle_reading.dart';
@@ -79,6 +80,13 @@ class HomeDashboardPage extends ConsumerWidget {
             ),
           ),
           const FadeIn(child: VehicleImagePlaceholder(height: 228)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.push(AppRoutes.views),
+              child: const Text('3D views'),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.pageHorizontal,
@@ -135,6 +143,7 @@ class HomeDashboardPage extends ConsumerWidget {
                 StatusShortcutGrid(
                   onOpenHealth: () => context.go(AppRoutes.health),
                   onOpenCabin: () => context.push(AppRoutes.remote),
+                  onOpenCharging: () => context.push(AppRoutes.charging),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 FeatureEntryCard(
@@ -144,11 +153,7 @@ class HomeDashboardPage extends ConsumerWidget {
                   onTap: () => context.push(AppRoutes.remote),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                const FeatureEntryCard(
-                  icon: Icons.ev_station_outlined,
-                  title: 'Charging status',
-                  detail: 'No charging session',
-                ),
+                _ChargingEntry(onTap: () => context.push(AppRoutes.charging)),
                 const SizedBox(height: AppSpacing.md),
                 connection.when(
                   data: (VehicleConnectionStatus status) => FadeIn(
@@ -197,6 +202,31 @@ class HomeDashboardPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ChargingEntry extends ConsumerWidget {
+  const _ChargingEntry({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<ChargerSnapshot> snapshot = ref.watch(
+      chargerSnapshotProvider,
+    );
+    final String detail = snapshot.maybeWhen(
+      data: (ChargerSnapshot data) => data.connected
+          ? (data.status ?? 'DATA UNAVAILABLE')
+          : 'Connect your Ohme charger',
+      orElse: () => 'DATA UNAVAILABLE',
+    );
+    return FeatureEntryCard(
+      icon: Icons.ev_station_outlined,
+      title: 'Charging status',
+      detail: detail,
+      onTap: onTap,
     );
   }
 }

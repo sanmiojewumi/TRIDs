@@ -65,6 +65,16 @@ class SettingsPage extends ConsumerWidget {
             onTap: () => context.push(AppRoutes.connection),
           ),
           _SettingsLink(
+            icon: Icons.ev_station_outlined,
+            label: 'Ohme charging',
+            onTap: () => context.push(AppRoutes.charging),
+          ),
+          _SettingsLink(
+            icon: Icons.threed_rotation,
+            label: '3D views',
+            onTap: () => context.push(AppRoutes.views),
+          ),
+          _SettingsLink(
             icon: Icons.settings_remote_outlined,
             label: 'Remote control',
             onTap: () => context.push(AppRoutes.remote),

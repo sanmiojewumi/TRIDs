@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:im6_smartdrive/app.dart';
+import 'package:im6_smartdrive/domain/charger/charger_credential_store.dart';
+import 'package:im6_smartdrive/providers/app_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
@@ -9,7 +11,16 @@ Future<void> _pumpApp(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(const ProviderScope(child: Im6SmartDriveApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        chargerCredentialStoreProvider.overrideWithValue(
+          MemoryChargerCredentialStore(),
+        ),
+      ],
+      child: const Im6SmartDriveApp(),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -52,6 +63,7 @@ void main() {
       expect(find.text('Cabin climate'), findsOneWidget);
       expect(find.text('Charging'), findsOneWidget);
       expect(find.text('Charging status'), findsOneWidget);
+      expect(find.text('Connect your Ohme charger'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Doors'));
       await tester.pumpAndSettle();
@@ -183,7 +195,21 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ProviderScope(child: Im6SmartDriveApp()));
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          chargerCredentialStoreProvider.overrideWithValue(
+            MemoryChargerCredentialStore(),
+          ),
+        ],
+        child: const Im6SmartDriveApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -199,11 +225,61 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ProviderScope(child: Im6SmartDriveApp()));
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          chargerCredentialStoreProvider.overrideWithValue(
+            MemoryChargerCredentialStore(),
+          ),
+        ],
+        child: const Im6SmartDriveApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.text('MG IM6'), findsWidgets);
     expect(find.text('AI'), findsOneWidget);
+  });
+
+  testWidgets('3D views and Ohme charging stay honest when disconnected', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('3D views'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Drag to rotate. These are studio 3D views, not a live camera.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Front'));
+    await tester.pumpAndSettle();
+    expect(find.text('Front'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Charging status'),
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('home-dashboard-scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(find.text('Charging status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Charging status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connect Ohme'), findsOneWidget);
+    expect(find.text('DATA UNAVAILABLE'), findsNothing);
+    expect(find.textContaining('Connect your Ohme charger'), findsOneWidget);
   });
 }

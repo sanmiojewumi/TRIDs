@@ -5,10 +5,16 @@ import 'app_card.dart';
 
 /// Home status shortcuts. Values stay unavailable until a genuine reading exists.
 class StatusShortcutGrid extends StatelessWidget {
-  const StatusShortcutGrid({super.key, this.onOpenHealth, this.onOpenCabin});
+  const StatusShortcutGrid({
+    super.key,
+    this.onOpenHealth,
+    this.onOpenCabin,
+    this.onOpenCharging,
+  });
 
   final VoidCallback? onOpenHealth;
   final VoidCallback? onOpenCabin;
+  final VoidCallback? onOpenCharging;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +51,10 @@ class StatusShortcutGrid extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: const _Shortcut(
-                glyph: Icon(Icons.ev_station, size: 18),
+              child: _Shortcut(
+                glyph: const Icon(Icons.ev_station, size: 18),
                 label: 'Charging',
+                onTap: onOpenCharging,
               ),
             ),
           ],
