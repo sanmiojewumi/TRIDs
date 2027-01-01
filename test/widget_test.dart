@@ -40,6 +40,45 @@ void main() {
       expect(find.text('Locate'), findsOneWidget);
 
       await tester.scrollUntilVisible(
+        find.text('Vehicle status'),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('home-dashboard-scroll')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.text('Doors'), findsOneWidget);
+      expect(find.text('Tyres'), findsOneWidget);
+      expect(find.text('Cabin climate'), findsOneWidget);
+      expect(find.text('Charging'), findsOneWidget);
+      expect(find.text('Charging status'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Doors'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Doors'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tyre pressures'), findsOneWidget);
+
+      await tester.tap(find.text('HOME'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Cabin climate'),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('home-dashboard-scroll')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(find.text('Cabin climate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cabin climate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Remote control'), findsOneWidget);
+      expect(find.text('Command not completed'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
         find.text('Electrical Wake-Up'),
         300,
         scrollable: find.descendant(
@@ -78,6 +117,12 @@ void main() {
 
     await tester.tap(find.text('HEALTH'));
     await tester.pumpAndSettle();
+    expect(find.text('Vehicle status'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Diagnostic centre'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Diagnostic centre'), findsOneWidget);
 
     await tester.tap(find.text('DRIVE'));

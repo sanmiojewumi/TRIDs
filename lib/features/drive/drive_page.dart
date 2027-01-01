@@ -14,13 +14,34 @@ class DrivePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-      children: const <Widget>[
+      children: <Widget>[
         VehicleImagePlaceholder(height: 168),
         SizedBox(height: 16),
         SectionHeader(
           title: 'Driving analytics',
           subtitle: 'Journey history, mileage, energy and efficiency use genuine records only.',
         ),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'Last journey',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              SizedBox(height: 8),
+              Text('—', style: Theme.of(context).textTheme.headlineSmall),
+              SizedBox(height: 4),
+              Text(
+                'DATA UNAVAILABLE',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
             Expanded(child: _StatCard(label: 'Mileage')),

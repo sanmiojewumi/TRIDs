@@ -13,18 +13,38 @@ class ServicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-      children: const <Widget>[
+      children: <Widget>[
         SectionHeader(
           title: 'Maintenance centre',
           subtitle: 'MOT, insurance, tyres, reminders and expenses will be stored against your account.',
         ),
         AppCard(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'Next service',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              SizedBox(height: 8),
+              Text('—', style: Theme.of(context).textTheme.headlineSmall),
+              SizedBox(height: 4),
+              Text(
+                'DATA UNAVAILABLE',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacing.md),
+        AppCard(
+          child: Column(
             children: <Widget>[
               _ServiceRow(label: 'MOT expiry'),
               _ServiceRow(label: 'Insurance expiry'),
               _ServiceRow(label: 'Tyres'),
-              _ServiceRow(label: 'Next service'),
               _ServiceRow(label: 'Expenses'),
             ],
           ),

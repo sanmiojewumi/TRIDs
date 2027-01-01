@@ -9,6 +9,8 @@ import '../../core/widgets/control_tile.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/energy_overview.dart';
 import '../../core/widgets/fade_in.dart';
+import '../../core/widgets/feature_entry_card.dart';
+import '../../core/widgets/status_shortcut_grid.dart';
 import '../../core/widgets/power_management_panel.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/vehicle_image_placeholder.dart';
@@ -125,6 +127,28 @@ class HomeDashboardPage extends ConsumerWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeader(
+                  title: 'Vehicle status',
+                  subtitle: 'Unavailable until a genuine reading arrives.',
+                ),
+                StatusShortcutGrid(
+                  onOpenHealth: () => context.go(AppRoutes.health),
+                  onOpenCabin: () => context.push(AppRoutes.remote),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                FeatureEntryCard(
+                  icon: Icons.thermostat_outlined,
+                  title: 'Cabin climate',
+                  detail: 'Open climate controls',
+                  onTap: () => context.push(AppRoutes.remote),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                const FeatureEntryCard(
+                  icon: Icons.ev_station_outlined,
+                  title: 'Charging status',
+                  detail: 'No charging session',
+                ),
                 const SizedBox(height: AppSpacing.md),
                 connection.when(
                   data: (VehicleConnectionStatus status) => FadeIn(
@@ -199,6 +223,13 @@ class _VehicleIdentity extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Lock status —    Updated Never',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
